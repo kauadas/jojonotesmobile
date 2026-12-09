@@ -1,0 +1,70 @@
+{
+    "cancel": "Cancelar",
+    "select_path": "selecione uma pasta",
+    "choose_style_file": "selecione um arquivo de estilo",
+    "save_as": "salvar como",
+    "select_profile": "Selecione um profile.json",
+    "default": "Padrão",
+    "load": "Abrir",
+    "save": "Salvar",
+    "copy_paste_error": "Falha ao copiar {filename}:\n{e}",
+    "newNote": "Nova Nota",
+
+    "SaveWarning": "Arquivo contem modificações não salvas, tem certeza que quer continuar? \n você pode perder seu progresso. \n clique em salvar para salvar e prosseguir.",
+
+    "TreeFileView": {
+    "button_unselect": "desmarcar tudo.",
+    "mkdir": "novo diretório",
+    "file_name": "nome do arquivo",
+    "file_extension_warning": "não foi possivel criar o arquivo \n extensão incompativel",
+    "dir_name": "nome da pasta",
+    "del_file_warning": "Você tem certeza que deseja deletar este arquivo? \n {filename}",
+    "options": "Opções",
+    "remove": "remover",
+    "rename_title": "Renomear",
+    "rename_text": "Escolha um novo nome: "
+},
+
+    "Configs": {
+        "ProfileTitle": "Perfil",
+        "ProfileName": "Nome",
+        "ChangeProfile": "Trocar Perfil",
+        "NewProfile": "Criar Novo Perfil",
+        "ProfilePath": "Pasta do Perfil",
+        "Theme": "Tema"   
+        
+    },
+
+    "ProfileCreator": {
+        "Title": "Olá! Por favor preencha as informações abaixo para criarmos um perfil. \n neste perfil armazenaremos suas notas e configurações."
+    },
+
+    "MDEditor": {
+        "BlankNote": "Sem Nota Selecionada",
+        "Preview": "Preview",
+        "Editor": "Editor",
+        "link_file": "Conectar Nota",
+        "Text_here": "texto aqui",
+        "FindInput": "Procurar por...",
+        "ReplaceInput": "Substituir por...",
+        "ReplaceOnce": "Substituir",
+        "ReplaceAll": "Substituir todos.",
+        "FindButton": "Procurar."
+    },
+
+    "MDToolBar": {
+        "new_note": "Nova Nota",
+        "save": "Salvar",
+        "save_as": "Salvar como",
+        "Header": "Cabeçalho",
+        "List": "Lista",
+        "Code": "Código",
+        "Math": "Matemática",
+        "Italic": "Itálico",
+        "Bold": "Negrito",
+        "Checklist": "Lista de Tarefas",
+        "Linkfile": "Link",
+        "Find": "Barra de procurar"
+    }
+
+}
