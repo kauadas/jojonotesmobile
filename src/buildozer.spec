@@ -12,4 +12,5 @@ requirements = python3,kivy,pyjnius,markdown-it-py
 
 orientation = portrait
 
+android.skip_update = True
 android.archs = arm64-v8a
