@@ -27,6 +27,39 @@ jobs:
           rm -rf ~/.buildozer/android/platform/android-sdk
           rm -rf ~/.buildozer/android/platform/android-ndk-*
 
+      - name: Corrigir seleção do Android Build Tools
+        run: |
+          python - <<'PY'
+          import re
+          import buildozer.targets.android as android
+
+          from pathlib import Path
+
+          path = Path(android.__file__)
+          source = path.read_text()
+
+          pattern = re.compile(
+              r"(?m)^([ \t]*)version = package_name\.split\(';'\)\[1\]\n"
+              r"\1build_tools_versions\.append\(parse\(version\)\)"
+          )
+
+          def replacement(match):
+              indent = match.group(1)
+              return (
+                  f"{indent}version = parse(package_name.split(';')[1])\n"
+                  f"{indent}if not version.is_prerelease:\n"
+                  f"{indent}    build_tools_versions.append(version)"
+              )
+
+          source, count = pattern.subn(replacement, source, count=1)
+
+          if count != 1:
+              raise RuntimeError("Não foi possível aplicar a correção.")
+
+          path.write_text(source)
+          print("Buildozer corrigido: versões RC serão ignoradas.")
+          PY
+
       - name: Gerar APK
         run: |
           yes | buildozer -v android debug

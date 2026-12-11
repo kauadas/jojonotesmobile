@@ -15,5 +15,4 @@ orientation = portrait
 android.api = 36
 android.minapi = 23
 android.archs = arm64-v8a
-
 android.accept_sdk_license = True
