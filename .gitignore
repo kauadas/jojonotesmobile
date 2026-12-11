@@ -1,3 +1,4 @@
 *.pyc
 /tests/*
 .venv/*
+maintest.py

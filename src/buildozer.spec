@@ -19,5 +19,5 @@ android.api = 36
 android.minapi = 24
 android.ndk = 29
 android.archs = arm64-v8a
-
+android.permissions = MANAGE_EXTERNAL_STORAGE
 android.accept_sdk_license = True
