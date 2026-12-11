@@ -4,141 +4,140 @@ on:
   push:
     branches:
       - main
+
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
+    container:
+      image: kivy/buildozer:latest
+
+    defaults:
+      run:
+        working-directory: src
+
+    env:
+      BUILDOZER_WARN_ON_ROOT: "0"
+      PYTHONFORANDROID_PREREQUISITES_INSTALL_INTERACTIVE: "0"
+
     steps:
       - name: Baixar repositório
         uses: actions/checkout@v4
 
+      # Ignora versões de pré-lançamento das Android Build Tools.
+      - name: Corrigir seleção das Build Tools
+        run: |
+          python3 - <<'PY'
+          import ast
+          import importlib
+          from pathlib import Path
+
+          module = importlib.import_module(
+              "buildozer.targets.android"
+          )
+
+          path = Path(module.__file__)
+          source = path.read_text(encoding="utf-8")
+          tree = ast.parse(source)
+
+          method = next(
+              (
+                  node for node in ast.walk(tree)
+                  if isinstance(node, ast.FunctionDef)
+                  and node.name == "_android_list_build_tools_versions"
+              ),
+              None
+          )
+
+          if method is None:
+              raise RuntimeError(
+                  "Método de seleção das Build Tools não encontrado."
+              )
+
+          already_fixed = any(
+              isinstance(node, ast.Attribute)
+              and node.attr == "is_prerelease"
+              for node in ast.walk(method)
+          )
+
+          if already_fixed:
+              print("Filtro de versões RC já está presente.")
+          else:
+              target = None
+
+              for node in ast.walk(method):
+                  if not isinstance(node, ast.Expr):
+                      continue
+
+                  call = node.value
+
+                  if not isinstance(call, ast.Call):
+                      continue
+
+                  if not isinstance(call.func, ast.Attribute):
+                      continue
+
+                  if not (
+                      isinstance(call.func.value, ast.Name)
+                      and call.func.value.id == "build_tools_versions"
+                      and call.func.attr == "append"
+                  ):
+                      continue
+
+                  if not call.args:
+                      continue
+
+                  parsed = call.args[0]
+
+                  if not (
+                      isinstance(parsed, ast.Call)
+                      and isinstance(parsed.func, ast.Name)
+                      and parsed.func.id == "parse"
+                      and len(parsed.args) == 1
+                      and isinstance(parsed.args[0], ast.Name)
+                      and parsed.args[0].id == "version"
+                  ):
+                      continue
+
+                  target = node
+                  break
+
+              if target is None:
+                  raise RuntimeError(
+                      "Não encontrei a instrução de seleção das Build Tools."
+                  )
+
+              lines = source.splitlines(keepends=True)
+              index = target.lineno - 1
+              original = lines[index]
+
+              newline = "\r\n" if original.endswith("\r\n") else "\n"
+              indent = original[:len(original) - len(original.lstrip())]
+
+              lines[index:target.end_lineno] = [
+                  f"{indent}parsed_version = parse(version){newline}",
+                  f"{indent}if not parsed_version.is_prerelease:{newline}",
+                  f"{indent}    build_tools_versions.append(parsed_version){newline}",
+              ]
+
+              corrected = "".join(lines)
+
+              ast.parse(corrected)
+              path.write_text(corrected, encoding="utf-8")
+
+              print("Filtro de versões RC aplicado.")
+
+          PY
+
       - name: Gerar APK
-        id: buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
-        with:
-          workdir: src
-          buildozer_version: master
-
-          command: |
-            python3 - <<'PY'
-            import ast
-            import importlib
-            from pathlib import Path
-
-            module = importlib.import_module("buildozer.targets.android")
-            path = Path(module.__file__)
-            source = path.read_text(encoding="utf-8")
-
-            tree = ast.parse(source)
-
-            method = next(
-                (
-                    node for node in ast.walk(tree)
-                    if isinstance(node, ast.FunctionDef)
-                    and node.name == "_android_list_build_tools_versions"
-                ),
-                None
-            )
-
-            if method is None:
-                raise RuntimeError(
-                    "Método de seleção das Build Tools não encontrado."
-                )
-
-            already_fixed = any(
-                isinstance(node, ast.Attribute)
-                and node.attr == "is_prerelease"
-                for node in ast.walk(method)
-            )
-
-            if already_fixed:
-                print("Filtro de versões RC já existe.")
-            else:
-                append_stmt = None
-
-                for node in ast.walk(method):
-                    if not isinstance(node, ast.Expr):
-                        continue
-
-                    call = node.value
-
-                    if not isinstance(call, ast.Call):
-                        continue
-
-                    if not (
-                        isinstance(call.func, ast.Attribute)
-                        and isinstance(call.func.value, ast.Name)
-                        and call.func.value.id == "build_tools_versions"
-                        and call.func.attr == "append"
-                        and call.args
-                    ):
-                        continue
-
-                    parsed = call.args[0]
-
-                    if not (
-                        isinstance(parsed, ast.Call)
-                        and isinstance(parsed.func, ast.Name)
-                        and parsed.func.id == "parse"
-                        and len(parsed.args) == 1
-                        and isinstance(parsed.args[0], ast.Name)
-                        and parsed.args[0].id == "version"
-                    ):
-                        continue
-
-                    append_stmt = node
-                    break
-
-                if append_stmt is None:
-                    raise RuntimeError(
-                        "Não encontrei a instrução que adiciona "
-                        "as versões das Build Tools."
-                    )
-
-                lines = source.splitlines(keepends=True)
-                index = append_stmt.lineno - 1
-                original_line = lines[index]
-
-                newline = (
-                    "\r\n"
-                    if original_line.endswith("\r\n")
-                    else "\n"
-                )
-
-                indent = original_line[
-                    :len(original_line) - len(original_line.lstrip())
-                ]
-
-                lines[index:append_stmt.end_lineno] = [
-                    f"{indent}parsed_version = parse(version){newline}",
-                    f"{indent}if not parsed_version.is_prerelease:{newline}",
-                    f"{indent}    build_tools_versions.append(parsed_version){newline}",
-                ]
-
-                corrected_source = "".join(lines)
-
-                # Verifica a sintaxe antes de modificar o Buildozer.
-                ast.parse(corrected_source)
-
-                path.write_text(
-                    corrected_source,
-                    encoding="utf-8"
-                )
-
-                print("Buildozer corrigido: versões RC serão ignoradas.")
-
-            PY
-
-            buildozer -v android debug
-
-        env:
-          PYTHONFORANDROID_PREREQUISITES_INSTALL_INTERACTIVE: "0"
+        run: |
+          yes | buildozer -v android debug
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: Jojo-Notes-APK
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: src/bin/*.apk
           if-no-files-found: error

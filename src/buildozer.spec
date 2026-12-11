@@ -13,10 +13,8 @@ requirements = python3,kivy,pyjnius,markdown-it-py
 
 orientation = portrait
 
-# Python for Android
 p4a.branch = develop
 
-# Android SDK
 android.api = 36
 android.minapi = 23
 android.ndk = 29
