@@ -1,0 +1,14 @@
+certifi==2026.11.20
+charset-normalizer==3.5.3
+docutils==0.23.1
+filetype==1.2.0
+idna==3.21
+Kivy==2.3.2
+Kivy-Garden==0.1.5
+latex2mathml==3.81.1
+Markdown==3.11.4
+markdown-it-py==4.3.0
+mdurl==0.1.2
+Pygments==2.21.0
+requests==2.34.2
+urllib3==2.8.0
