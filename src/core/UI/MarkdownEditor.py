@@ -5,20 +5,54 @@ from kivy.uix.label import Label
 from kivy.uix.checkbox import CheckBox
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.scrollview import ScrollView
-from kivy.graphics import Color, Rectangle
+from kivy.graphics import Color, Rectangle, RoundedRectangle
 
 from kivy.uix.tabbedpanel import TabbedPanel, TabbedPanelItem
 from kivy.clock import Clock
 
 import re
 
-from ..Utils.Colors import hexColor
-from ..Utils.parsers.MDtoHTML import converter as toHTML
-from ..Utils.parsers.HTMLtoKivy import HTMLToKivy
+from .customWidgets.MarkdownPreview import MarkdownPreview
 
-KivyConverter = HTMLToKivy()
+from ..Utils.Colors import hexColor
 
 font_size = 30
+
+
+class CustomTab(TabbedPanelItem):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+
+        self.background_normal = ""
+        self.background_down = ""
+        self.background_disabled_down = ""
+        self.background_disabled_normal = ""
+        self.background_color = (0, 0, 0, 0)
+
+
+        with self.canvas.before:
+            self.bg_color = Color(*hexColor("#21222c"))
+            self.bg_rect = RoundedRectangle(
+                pos = self.pos,
+                size=self.size,
+                radius=[8]
+            )
+
+        self.font_size = 16
+        self.bold = True
+
+        self.bind(pos=self.update_bg, size=self.update_bg)
+
+    def update_bg(self, *args):
+        self.bg_rect.size = self.size
+        self.bg_rect.pos = self.pos
+
+    def on_state(self, *args):
+        if self.state == "down":
+            self.bg_color.rgba = hexColor("#282a36")
+        else:
+            self.bg_color.rgba = hexColor("#21222c")
+        
 
 class Editor(CodeInput):
     def __init__(self, **kwargs):
@@ -29,91 +63,6 @@ class Editor(CodeInput):
         self.font_size = font_size
 
 
-class Preview(ScrollView):
-    def __init__(self, text="", **kwargs):
-        super().__init__(**kwargs)
-        self.do_scroll_x = False
-        self.do_scroll_y = True
-        self.checklists = {}
-        self.checklists_data = {}
-
-        with self.canvas.before:
-            Color(*hexColor("#21222c"))
-            self.bg = Rectangle(
-                pos=self.pos,
-                size=self.size
-            )
-
-
-        self.label = Label(text=text)
-        self.label.font_size = font_size
-        self.label.color = hexColor("#f8f8f2")
-        self.label.markup = True
-        self.label.halign = "left"
-        self.label.valign = "top"
-
-        self.label.size_hint = (1, None)
-        self.label.padding = (20,10)
-        self.label.bind(size=self.update_text_size,
-                        texture_size=self.update_height)
-
-        self.bind(
-            pos=self.update_bg,
-            size=self.update_bg
-        )
-        
-        self.add_widget(self.label)
-
-    def update_bg(self, *args):
-         self.bg.pos = self.pos
-         self.bg.size = self.size
-
-    def render(self, content):
-        html = toHTML(content, "")
-        kivy, checklists_data = KivyConverter.convert(html)
-        self.checklists_data = checklists_data
-        self.label.text = kivy
-        Clock.schedule_once(self.renderCheckLists, 0)
-        
-
-    def renderCheckLists(self, *args):
-        font_size = self.label.font_size
-        size = font_size/1.5
-        for i in self.checklists.values():
-            self.label.remove_widget(i)
-
-        self.checklists.clear()
-
-        for i, p in self.label.anchors.items():
-            x, y = p
-            x += size/2
-            y = self.label.height - y - font_size - self.label.padding[1]
-
-            cb = CheckBox(pos=(x,y))
-            data = self.checklists_data.get(i)
-            cb.size_hint = (None, None)
-            cb.size = (size,size)
-            cb.line = data["line"]
-            cb.active = data["checked"]
-            cb.bind(active=self.on_checkbox)
-            self.label.add_widget(cb)
-            self.checklists[i] = cb
-
-    def update_text_size(self, instance, size):
-        self.label.text_size = (
-            size[0],
-            None
-        )
-        
-    def on_checkbox(self, cb, value):
-        pass
-
-    def update_height(self, instance, texture_size):
-        self.label.height = texture_size[1] + self.label.padding[1] * 2
-        Clock.schedule_once(self.renderCheckLists, 0)
-        
-                
-
 class MarkdownEditor(BoxLayout):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -121,15 +70,16 @@ class MarkdownEditor(BoxLayout):
         tabs = TabbedPanel(do_default_tab=False)
 
         self.textEditor = Editor()
-        tabEditor = TabbedPanelItem(text="Editor")
+        tabEditor = CustomTab(text="Editor")
         tabEditor.add_widget(self.textEditor)
         self.event = None
         self.textEditor.bind(text=lambda i, x: self.schedule_render())
 
-        self.Preview = Preview()
+        self.Preview = MarkdownPreview()
+
         self.Preview.on_checkbox = self.turn_checklist
         self.await_sync = False
-        tabPreview = TabbedPanelItem(text="Preview")
+        tabPreview = CustomTab(text="Preview")
         tabPreview.add_widget(self.Preview)
 
         tabs.add_widget(tabEditor)
