@@ -26,6 +26,20 @@ jobs:
         run: |
           yes | buildozer android debug
 
+      - name: Diagnosticar Android SDK
+        if: always()
+        run: |
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+
+          echo "=== Build Tools instalados ==="
+          ls -la "$SDK/build-tools" || true
+
+          echo "=== Procurando AIDL ==="
+          find "$SDK" -type f -name aidl -print || true
+
+          echo "=== Versões instaladas ==="
+          ls "$SDK/platforms" || true
+
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
