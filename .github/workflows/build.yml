@@ -1,83 +1,144 @@
-
 name: Build APK
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
-    container:
-      image: kivy/buildozer
-
-    defaults:
-      run:
-        working-directory: src
-
     steps:
       - name: Baixar repositório
         uses: actions/checkout@v4
 
-      - name: Limpar cache Android
-        run: |
-          rm -rf ~/.buildozer/android/platform/android-sdk
-          rm -rf ~/.buildozer/android/platform/android-ndk-*
-
-      - name: Corrigir seleção do Android Build Tools
-        run: |
-          python - <<'PY'
-          import re
-          import buildozer.targets.android as android
-          from pathlib import Path
-
-          path = Path(android.__file__)
-          source = path.read_text()
-
-          pattern = re.compile(
-              r"(?m)^([ \t]*)version = package_name\.split\(';'\)\[1\]\n"
-              r"\1build_tools_versions\.append\(parse\(version\)\)"
-          )
-
-          replacement = (
-              r"\1version = parse(package_name.split(';')[1])\n"
-              r"\1if not version.is_prerelease:\n"
-              r"\1    build_tools_versions.append(version)"
-          )
-
-          source, count = pattern.subn(replacement, source, count=1)
-
-          if count != 1:
-              raise RuntimeError("Não foi possível aplicar a correção.")
-
-          path.write_text(source)
-          print("Correção aplicada! Versões RC serão ignoradas.")
-          PY
       - name: Gerar APK
-        run: |
-          yes | buildozer -v android debug
+        id: buildozer
+        uses: ArtemSBulgakov/buildozer-action@v1
+        with:
+          workdir: src
+          buildozer_version: master
+
+          command: |
+            python3 - <<'PY'
+            import ast
+            import importlib
+            from pathlib import Path
+
+            module = importlib.import_module("buildozer.targets.android")
+            path = Path(module.__file__)
+            source = path.read_text(encoding="utf-8")
+
+            tree = ast.parse(source)
+
+            method = next(
+                (
+                    node for node in ast.walk(tree)
+                    if isinstance(node, ast.FunctionDef)
+                    and node.name == "_android_list_build_tools_versions"
+                ),
+                None
+            )
+
+            if method is None:
+                raise RuntimeError(
+                    "Método de seleção das Build Tools não encontrado."
+                )
+
+            already_fixed = any(
+                isinstance(node, ast.Attribute)
+                and node.attr == "is_prerelease"
+                for node in ast.walk(method)
+            )
+
+            if already_fixed:
+                print("Filtro de versões RC já existe.")
+            else:
+                append_stmt = None
+
+                for node in ast.walk(method):
+                    if not isinstance(node, ast.Expr):
+                        continue
+
+                    call = node.value
+
+                    if not isinstance(call, ast.Call):
+                        continue
+
+                    if not (
+                        isinstance(call.func, ast.Attribute)
+                        and isinstance(call.func.value, ast.Name)
+                        and call.func.value.id == "build_tools_versions"
+                        and call.func.attr == "append"
+                        and call.args
+                    ):
+                        continue
+
+                    parsed = call.args[0]
+
+                    if not (
+                        isinstance(parsed, ast.Call)
+                        and isinstance(parsed.func, ast.Name)
+                        and parsed.func.id == "parse"
+                        and len(parsed.args) == 1
+                        and isinstance(parsed.args[0], ast.Name)
+                        and parsed.args[0].id == "version"
+                    ):
+                        continue
+
+                    append_stmt = node
+                    break
+
+                if append_stmt is None:
+                    raise RuntimeError(
+                        "Não encontrei a instrução que adiciona "
+                        "as versões das Build Tools."
+                    )
+
+                lines = source.splitlines(keepends=True)
+                index = append_stmt.lineno - 1
+                original_line = lines[index]
+
+                newline = (
+                    "\r\n"
+                    if original_line.endswith("\r\n")
+                    else "\n"
+                )
+
+                indent = original_line[
+                    :len(original_line) - len(original_line.lstrip())
+                ]
+
+                lines[index:append_stmt.end_lineno] = [
+                    f"{indent}parsed_version = parse(version){newline}",
+                    f"{indent}if not parsed_version.is_prerelease:{newline}",
+                    f"{indent}    build_tools_versions.append(parsed_version){newline}",
+                ]
+
+                corrected_source = "".join(lines)
+
+                # Verifica a sintaxe antes de modificar o Buildozer.
+                ast.parse(corrected_source)
+
+                path.write_text(
+                    corrected_source,
+                    encoding="utf-8"
+                )
+
+                print("Buildozer corrigido: versões RC serão ignoradas.")
+
+            PY
+
+            buildozer -v android debug
+
         env:
-          BUILDOZER_WARN_ON_ROOT: "0"
-
-      - name: Diagnosticar Android SDK
-        if: always()
-        run: |
-          SDK="$HOME/.buildozer/android/platform/android-sdk"
-
-          echo "=== Build Tools instalados ==="
-          ls -la "$SDK/build-tools" || true
-
-          echo "=== Procurando AIDL ==="
-          find "$SDK" -type f -name aidl -print || true
-
-          echo "=== Versões instaladas ==="
-          ls "$SDK/platforms" || true
+          PYTHONFORANDROID_PREREQUISITES_INSTALL_INTERACTIVE: "0"
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: meu-app-apk
-          path: src/bin/*.apk
+          name: Jojo-Notes-APK
+          path: ${{ steps.buildozer.outputs.filename }}
+          if-no-files-found: error
