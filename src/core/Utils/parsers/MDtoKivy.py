@@ -55,7 +55,7 @@ class MDtoKivyRenderer(RendererProtocol):
 
     def parse_inline(self, token, theme):
         result = ""
-
+        
         for child in token.children:
             if child.type == "text":
                 result += child.content
@@ -68,6 +68,20 @@ class MDtoKivyRenderer(RendererProtocol):
 
             elif child.type == "code_inline":
                 result += f"{self.INLINE_TAGS["code_inline"][0]}{child.content}{self.INLINE_TAGS["code_inline"][1]}"
+
+            elif child.type == "link_open":
+                result += f"[color=#BD93F9][ref={child.attrGet("href")}]"
+
+            elif child.type == "link_close":
+                result += f"[/ref][/color]"
+
+            elif child.type == "image":
+                self.result.append({
+                    "kind": "image",
+                    "args": {
+                        "source": child.attrGet("src")
+                    }
+                })
 
             elif child.tag in self.INLINE_TAGS:
                 index = 0 if child.nesting == 1 else 1

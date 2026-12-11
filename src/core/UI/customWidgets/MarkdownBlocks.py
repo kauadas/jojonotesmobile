@@ -1,5 +1,6 @@
 from kivy.uix.recycleview.views import RecycleDataViewBehavior
 from kivy.uix.label import Label
+from kivy.uix.image import Image
 from kivy.uix.checkbox import CheckBox
 from kivy.uix.boxlayout import BoxLayout
 
@@ -22,6 +23,9 @@ class DynamicLabel(Label):
 
         if abs(self.height - height) > 0.1:
             self.height = height
+
+    def on_ref_press(self, ref):
+            self.parent.redirect(ref)
 
 class Heading(DynamicLabel):
     def __init__(self, level: int = 1, **kwargs):
@@ -83,7 +87,6 @@ class Paragraph(DynamicLabel):
 
 class Code(DynamicLabel):
     pass
-        
 
 class List(Label):
     def __init__(self, ordered, items, **kwargs):
@@ -107,12 +110,21 @@ class List(Label):
     def update_height(self, instance, texture_size):
         self.height = texture_size[1]
 
+    def on_ref_press(self, ref):
+                self.parent.redirect(ref)
+
+class IMG(Image):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.bind(texture_size=lambda i, value: setattr(self, "size", value))
+
 class Block(RecycleDataViewBehavior, BoxLayout):
     TAGS = {
             "heading": Heading,
             "paragraph": Paragraph,
             "list": List,
-            "code": Code
+            "code": Code,
+            "image": IMG
         }
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -139,3 +151,6 @@ class Block(RecycleDataViewBehavior, BoxLayout):
     def update_child_height(self, child, height):
         if abs(self.height - height) > 0.1:
             self.height = height
+
+    def redirect(self, ref):
+        self.parent.parent.redirect(ref)

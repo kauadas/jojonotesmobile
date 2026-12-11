@@ -12,6 +12,15 @@ from .MarkdownBlocks import Block
 
 executor = ThreadPoolExecutor(max_workers=1)
 Converter = MarkdownIt(renderer_cls=MDtoKivyRenderer)
+original_validate = Converter.validateLink
+
+def validate_link(url):
+    if url.startswith("file://"):
+        return True
+
+    return original_validate(url)
+
+Converter.validateLink = validate_link
 
 logging.getLogger("markdown_it").disabled = True
 
@@ -110,3 +119,6 @@ class MarkdownPreview(RecycleView):
             return
 
         self.data = data
+
+    def redirect(self, ref):
+        print(ref)

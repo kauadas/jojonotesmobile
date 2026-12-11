@@ -11,13 +11,32 @@ from kivy.uix.tabbedpanel import TabbedPanel, TabbedPanelItem
 from kivy.clock import Clock
 
 import re
+from urllib.parse import urlparse, unquote
 
-from .customWidgets.MarkdownPreview import MarkdownPreview
+from .MarkdownPreview import MarkdownPreview
+from kivy.utils import get_color_from_hex as hexColor
+from ...Utils.FileSystem import read_file
+import os
 
-from ..Utils.Colors import hexColor
+font_size = 15
 
-font_size = 30
 
+class DocumentFile:
+    def __init__(self, MDEditor):
+        self.MDEditor = MDEditor
+
+    
+    def load(self, path):
+        if path and os.path.isfile(path):
+            self.MDEditor.actualPath = path
+            data = read_file(path)
+            self.MDEditor.textEditor.text = data
+            
+
+        elif not path:
+            self.MDEditor.actualPath = ""
+            self.MDEditor.textEditor.text = ""
+            
 
 class CustomTab(TabbedPanelItem):
     def __init__(self, **kwargs):
@@ -57,7 +76,7 @@ class CustomTab(TabbedPanelItem):
 class Editor(CodeInput):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.lexer = MarkdownLexer()
+        
         self.background_color = hexColor("#21222c")
         self.foreground_color = hexColor("#f8f8f2")
         self.font_size = font_size
@@ -67,7 +86,9 @@ class MarkdownEditor(BoxLayout):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.orientation = "vertical"
-        tabs = TabbedPanel(do_default_tab=False)
+        self.tabs = TabbedPanel(do_default_tab=False)
+
+        self.actualPath = ""
 
         self.textEditor = Editor()
         tabEditor = CustomTab(text="Editor")
@@ -75,17 +96,19 @@ class MarkdownEditor(BoxLayout):
         self.event = None
         self.textEditor.bind(text=lambda i, x: self.schedule_render())
 
+        self.document = DocumentFile(self)
+
         self.Preview = MarkdownPreview()
 
-        self.Preview.on_checkbox = self.turn_checklist
+        self.Preview.redirect = self.redirect
         self.await_sync = False
         tabPreview = CustomTab(text="Preview")
         tabPreview.add_widget(self.Preview)
 
-        tabs.add_widget(tabEditor)
-        tabs.add_widget(tabPreview)
+        self.tabs.add_widget(tabEditor)
+        self.tabs.add_widget(tabPreview)
 
-        self.add_widget(tabs)
+        self.add_widget(self.tabs)
 
     def schedule_render(self):
         if self.await_sync: return
@@ -118,3 +141,7 @@ class MarkdownEditor(BoxLayout):
         )
 
         self.textEditor.text = "\n".join(actual_text)
+
+    def redirect(self, ref):
+        path = unquote(urlparse(ref).path)
+        self.document.load(path)

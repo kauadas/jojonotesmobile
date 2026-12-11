@@ -1,0 +1,192 @@
+from kivy.uix.recycleview import RecycleView
+from kivy.uix.recycleboxlayout import RecycleBoxLayout
+from kivy.uix.recycleview.views import RecycleDataViewBehavior
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.label import Label
+from kivy.uix.image import Image
+from kivy.graphics import Color, Rectangle
+from kivy.utils import get_color_from_hex as hexColor
+from .customButton import customButton
+from ...Utils.FileSystemModel import FileSystemModel
+from ...Utils.constants import ASSET_ATLAS
+from ...Utils.FileSystem import get_unique_name, newFile
+
+import os
+import shutil
+
+
+class FileTreeItem(RecycleDataViewBehavior, BoxLayout):
+    def __init__(self, **kwargs) -> None:
+        super().__init__(**kwargs)
+        self.size_hint = (1, None)
+        self.orientation = "horizontal"
+
+        self.image = Image(size_hint=(0.5,1))
+        self.label = Label(markup=True)
+        self.add_widget(self.image)
+        self.add_widget(self.label)
+        self.select = False
+        self.path = ""
+        self.rv = None
+        with self.canvas.before:
+            self.bg_color = Color(*hexColor("#3b3f65"))
+            self.bg_rect = Rectangle(
+                pos=self.pos,
+                size=self.size
+            )
+
+        self.bind(pos=self.update_bg, size=self.update_bg)
+
+    def update_bg(self, *args):
+            self.bg_rect.size = self.size
+            self.bg_rect.pos = self.pos
+
+    def refresh_view_attrs(self, rv, index, data):
+        result = super().refresh_view_attrs(rv, index, data)
+        name = data["name"]
+        path = data["path"]
+        icon = "filechooser_folder" if os.path.isdir(data["path"]) else "filechooser_file"
+        self.image.source = f"atlas://data/images/defaulttheme/{icon}"
+        self.label.text = name
+        self.rv = rv
+
+        return result
+
+    def on_touch_up(self, touch):
+          if self.collide_point(*touch.pos):
+                if self.onSelect():
+                     return
+                
+                if os.path.isdir(self.path):
+                      self.rv.loadPath(self.path)
+
+                else:
+                     self.rv.clickFile(self.path)
+
+                
+                return True
+
+          return super().on_touch_down(touch)
+
+    def onSelect(self):
+        if self.rv.select != self:
+            if self.rv.select:
+                 self.rv.select.onSelect()
+
+            self.rv.select = self
+            self.bg_color.rgba = hexColor("#710a24")
+
+        else:
+            self.rv.select = None
+            self.bg_color.rgba = hexColor("#3b3f65")
+            return False
+
+        return True
+
+
+
+class FileTreeRecycle(RecycleView):
+    def __init__(self, path, **kwargs):
+        super().__init__(**kwargs)
+        layout = RecycleBoxLayout(
+                    orientation="vertical",
+                    default_size=(None, 60),
+                    default_size_hint=(1, None),
+                    size_hint=(1,None),
+                    spacing=5,
+                    padding=[20,20]
+                )
+
+        layout.bind(
+            minimum_height=layout.setter("height")
+        )
+
+        self.fileSystem = FileSystemModel([".md"])
+        self.RootPath = path
+        self.actualPath = path
+        self.select = None
+        
+
+        self.add_widget(layout)
+        self.layout_manager = layout
+        self.viewclass = FileTreeItem
+
+        self.loadPath(path)
+
+    def loadPath(self, path):
+         self.actualPath = path
+         self.fileSystem.get(path)
+         self.data = self.fileSystem.data
+
+    def clickFile(self, path):
+         pass
+
+    def reloadPath(self):
+        self.loadPath(self.actualPath)
+
+    def up(self):
+          if self.actualPath == self.RootPath:
+                return
+
+          parent = os.path.split(self.actualPath)[0]
+          self.loadPath(parent)
+
+
+class toolBar(BoxLayout):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.orientation = "horizontal"
+        self.size_hint = (1, 0.05)
+        self.up = customButton(text="up")
+        self.add_widget(self.up)
+        self.mkdir = customButton(text="mkdir")
+        self.add_widget(self.mkdir)
+        self.newfile = customButton(text="new file")
+        self.add_widget(self.newfile)
+        self.remove = customButton(text="remove")
+        self.add_widget(self.remove)
+
+class FileTreeView(BoxLayout):
+    def __init__(self, path, **kwargs):
+        super().__init__(**kwargs)
+        self.orientation = 'vertical'
+        self.toolBar = toolBar()
+        self.add_widget(self.toolBar)
+        self.FileRecycle = FileTreeRecycle(path)
+        self.add_widget(self.FileRecycle)
+        self.toolBar.up.on_release = lambda *args: self.FileRecycle.up()
+        self.toolBar.newfile.on_release = self.newFile
+        self.toolBar.remove.on_release = self.removeFile
+
+        with self.canvas.before:
+                Color(*hexColor("#21222c"))
+                self.bg_rect = Rectangle(
+                    pos=self.pos,\
+                    size=self.size
+                )
+                
+        self.bind(pos=self.update_bg, size=self.update_bg)
+
+    def update_bg(self, *args):
+         self.bg_rect.pos = self.pos
+         self.bg_rect.size = self.size
+
+    def newFile(self, *args):
+         name = get_unique_name(self.FileRecycle.actualPath, "new note.md")
+         newFile(name)
+         self.FileRecycle.reloadPath()
+
+    def removeFile(self, *args):
+        if self.FileRecycle.select:
+            path = self.FileRecycle.select.path
+            self.FileRecycle.select.onSelect()
+
+            if os.path.isfile(path):
+                os.remove(path)
+
+            else:
+                shutil.rmtree(path)
+
+            self.FileRecycle.reloadPath()
+
+    
