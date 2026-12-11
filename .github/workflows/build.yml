@@ -22,14 +22,6 @@ jobs:
       - name: Baixar repositório
         uses: actions/checkout@v4
 
-      - name: Instalar ferramentas Android estáveis
-        run: |
-          yes | $HOME/.buildozer/android/platform/android-sdk/tools/bin/sdkmanager \
-            --sdk_root=$HOME/.buildozer/android/platform/android-sdk \
-            "build-tools;35.0.0" \
-            "platform-tools" \
-            "platforms;android-36"
-
       - name: Gerar APK
         run: |
           yes | buildozer android debug
