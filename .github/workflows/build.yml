@@ -27,39 +27,27 @@ jobs:
           rm -rf ~/.buildozer/android/platform/android-sdk
           rm -rf ~/.buildozer/android/platform/android-ndk-*
 
-      - name: Corrigir seleção do Android Build Tools
+      - name: Inspecionar Buildozer
         run: |
           python - <<'PY'
-          import re
+          import inspect
+          import buildozer
           import buildozer.targets.android as android
 
-          from pathlib import Path
+          print("Buildozer instalado em:", buildozer.__file__)
+          print("Módulo Android:", android.__file__)
 
-          path = Path(android.__file__)
-          source = path.read_text()
+          print("\n--- Métodos relacionados a Build Tools ---")
 
-          pattern = re.compile(
-              r"(?m)^([ \t]*)version = package_name\.split\(';'\)\[1\]\n"
-              r"\1build_tools_versions\.append\(parse\(version\)\)"
-          )
-
-          def replacement(match):
-              indent = match.group(1)
-              return (
-                  f"{indent}version = parse(package_name.split(';')[1])\n"
-                  f"{indent}if not version.is_prerelease:\n"
-                  f"{indent}    build_tools_versions.append(version)"
-              )
-
-          source, count = pattern.subn(replacement, source, count=1)
-
-          if count != 1:
-              raise RuntimeError("Não foi possível aplicar a correção.")
-
-          path.write_text(source)
-          print("Buildozer corrigido: versões RC serão ignoradas.")
+          for name in dir(android.TargetAndroid):
+              if "build_tools" in name.lower():
+                  method = getattr(android.TargetAndroid, name)
+                  print(f"\n### {name} ###")
+                  try:
+                      print(inspect.getsource(method))
+                  except Exception as e:
+                      print("Erro ao ler método:", e)
           PY
-
       - name: Gerar APK
         run: |
           yes | buildozer -v android debug
