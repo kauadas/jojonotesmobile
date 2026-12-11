@@ -22,9 +22,16 @@ jobs:
       - name: Baixar repositório
         uses: actions/checkout@v4
 
+      - name: Limpar cache Android
+        run: |
+          rm -rf ~/.buildozer/android/platform/android-sdk
+          rm -rf ~/.buildozer/android/platform/android-ndk-*
+
       - name: Gerar APK
         run: |
-          yes | buildozer android debug
+          yes | buildozer -v android debug
+        env:
+          BUILDOZER_WARN_ON_ROOT: "0"
 
       - name: Diagnosticar Android SDK
         if: always()
@@ -44,4 +51,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: meu-app-apk
-          path: bin/*.apk
+          path: src/bin/*.apk
