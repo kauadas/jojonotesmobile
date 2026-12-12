@@ -29,6 +29,7 @@ class ListHandler:
         self.list_stack[-1]["text"] = text.expandtabs(4)
 
     def close(self, *args):
+        print(self.data)
         self.data["args"]["items"] = self.list_stack
         self.list_stack = []
         self.renderer.result.append(self.data)

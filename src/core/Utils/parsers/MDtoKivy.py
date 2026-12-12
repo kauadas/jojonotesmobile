@@ -19,6 +19,7 @@ class MDtoKivyRenderer(RendererProtocol):
         self.heading = HeadingHandler(self)
         self.paragraph = ParagraphHandler(self)
         self.list = ListHandler(self)
+        self.table = TableHandler(self)
         self.HANDLERS = {
             "heading_open": self.heading.open,
             "heading_close": self.heading.close,
@@ -28,7 +29,13 @@ class MDtoKivyRenderer(RendererProtocol):
             "ordered_list_open": self.list.open,
             "list_item_open": self.list.open_item,
             "bullet_list_close": self.list.close,
-            "ordered_list_close": self.list.close
+            "ordered_list_close": self.list.close,
+            "table_open": self.table.open,
+            "tr_open": self.table.open_row,
+            "tr_close": self.table.close_row,
+            "th_close": self.table.close_header_cel,
+            "td_close": self.table.close_body_cel,
+            "table_close": self.table.close
         }
 
         self.result = []
@@ -41,6 +48,7 @@ class MDtoKivyRenderer(RendererProtocol):
         for token in tokens:
             if token.type in self.HANDLERS:
                 self.HANDLERS[token.type](token, theme.get(token.tag, {}))
+                print(token.type)
 
             elif token.type == "fence":
                 self.parse_code(token, theme)

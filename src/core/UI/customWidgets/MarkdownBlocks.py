@@ -3,6 +3,10 @@ from kivy.uix.label import Label
 from kivy.uix.image import Image
 from kivy.uix.checkbox import CheckBox
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.gridlayout import GridLayout
+from kivy.utils import get_color_from_hex as hexColor
+from kivy.metrics import dp
+from kivy.graphics import Color, Rectangle
 
 class DynamicLabel(Label):
     def __init__(self, **kwargs):
@@ -113,6 +117,89 @@ class List(Label):
     def on_ref_press(self, ref):
                 self.parent.redirect(ref)
 
+class Cell(Label):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+
+        with self.canvas.before:
+            Color(*hexColor("#21222c"))
+            self.bg = Rectangle(
+                pos=self.pos,
+                size=self.size
+            )
+
+        self.size_hint_y = None
+        self.halign = "left"
+        self.valign = "middle"
+        self.padding = (dp(20), dp(20))
+
+        self.bind(size=self.update_bg, pos=self.update_bg)
+        self.bind(width=self.update_text_size)
+        self.bind(texture_size=self.update_height)
+
+    def update_text_size(self, instance, width):
+        self.text_size = (
+            max(0, width - self.padding[0] * 2),
+            None
+        )
+
+    def update_height(self, instance, texture_size):
+        self.height = texture_size[1] + self.padding[1] * 2
+
+    def update_bg(self, *args):
+        self.bg.pos = self.pos
+        self.bg.size = self.size
+    
+
+class Table(BoxLayout):
+    def __init__(self, header, rows, **kwargs):
+        super().__init__(**kwargs)
+
+        self.orientation = "vertical"
+        self.size_hint_y = None
+        self.spacing = dp(5)
+
+        with self.canvas.before:
+            Color(*hexColor("#282a36"))
+            self.bg = Rectangle(
+                pos=self.pos,
+                size=self.size
+            )
+
+        self.grid = GridLayout(
+            cols=len(header),
+            size_hint_y=None,
+            spacing=dp(5),
+            padding=(dp(10), dp(5))
+        )
+
+        self.grid.bind(
+            minimum_height=self.grid.setter("height")
+        )
+
+        for cell in header:
+            self.grid.add_widget(
+                Cell(text=cell, bold=True)
+            )
+
+        for row in rows:
+            for cell in row:
+                self.grid.add_widget(
+                    Cell(text=cell)
+                )
+
+        self.add_widget(self.grid)
+
+        self.bind(size=self.update_bg, pos=self.update_bg)
+        self.grid.bind(height=self.update_height)
+
+    def update_height(self, instance, height):
+        self.height = height
+
+    def update_bg(self, *args):
+        self.bg.pos = self.pos
+        self.bg.size = self.size
+
 class IMG(Image):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -124,7 +211,8 @@ class Block(RecycleDataViewBehavior, BoxLayout):
             "paragraph": Paragraph,
             "list": List,
             "code": Code,
-            "image": IMG
+            "image": IMG,
+            "table": Table
         }
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
