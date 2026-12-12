@@ -10,7 +10,7 @@ class LanguageSelector(Popup):
     def __init__(self, callback, **kw):
         super().__init__(**kw)
         layout = BoxLayout(orientation="vertical")
-        root = get_executable_path()
+        root = "."
         path = get_languages(root)
         languages = [language for language in os.listdir(path) if language.endswith(".json")]
         self.select = None
