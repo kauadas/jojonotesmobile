@@ -42,23 +42,32 @@ if platform == "android":
             import importlib
             importlib.invalidate_caches()
 
+    from kivy.core.window import Window
+    Window.softinput_mode = "below_target"
 
 
 from kivy.app import App
+from kivy.clock import Clock
 from core.UI.Screens.MainLayout import MainLayout
-
-
-from kivy.core.window import Window
-
+from core.Utils.i18n import Language
+from core.Utils.Paths import get_executable_path, get_last_state
 class MyApp(App):
     def build(self):
-        layout = MainLayout()
-        return layout
+        EXECUTABLE_PATH = "src/" if get_executable_path() == "." else get_executable_path()
+        LAST_STATE = get_last_state()
+        print(EXECUTABLE_PATH, LAST_STATE)
+
+        if os.path.exists(LAST_STATE):
+            pass
+
+        else:
+            self.language = Language(os.path.join(EXECUTABLE_PATH, "languages/en-us.json"))
+
+        return MainLayout(self.language)
+
 
     def set_screen(self, name):
-        print("ok")
         self.screenmanager.current = name
-
 
 if __name__ == '__main__':
     MyApp().run()

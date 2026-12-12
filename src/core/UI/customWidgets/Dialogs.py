@@ -9,7 +9,7 @@ from ...Utils.Paths import get_home
 
 HOME = get_home()
 class chooseFile(Popup):
-    def __init__(self, callback, filters, **kwargs):
+    def __init__(self, callback, filters, language, **kwargs):
         super().__init__(**kwargs)
         self.title = "choose a file"
         layout = BoxLayout(orientation="vertical")
@@ -32,7 +32,7 @@ class chooseFile(Popup):
 
 
 class newNote(Popup):
-    def __init__(self, callback, filters, **kwargs):
+    def __init__(self, callback, filters, language, **kwargs):
         super().__init__(**kwargs)
         self.title = "choose a file"
         layout = BoxLayout(orientation="vertical")
@@ -55,13 +55,18 @@ class newNote(Popup):
         file_name = self.file_name.text or "new note.md"
         select = self.FileChooser.selection[0] if self.FileChooser.selection else self.FileChooser.path
         if os.path.isdir(select):
+            name, ext = os.path.splitext(file_name)
+            if ext not in self.FileChooser.filters:
+                ext = self.FileChooser.filters[0]
+                file_name = ext.replace("*", name)
+
             name = get_unique_name(select, file_name)
             newFile(name)
             callback()
             self.dismiss()
 
 class saveFile(Popup):
-    def __init__(self, callback, filters, **kwargs):
+    def __init__(self, callback, filters, language, **kwargs):
         super().__init__(**kwargs)
         self.title = "choose a file"
         layout = BoxLayout(orientation="vertical")
@@ -91,6 +96,12 @@ class saveFile(Popup):
     def on_select(self, callback):
         file_name = self.file_name.text or "new note.md"
         select = self.FileChooser.selection[0] if self.FileChooser.selection else self.FileChooser.path
+        if os.path.isdir(select):
+                name, ext = os.path.splitext(file_name)
+                if ext not in self.FileChooser.filters:
+                    ext = self.FileChooser.filters[0]
+                    file_name = ext.replace("*", name)
+
         if os.path.isdir(select):
             name = get_unique_name(select, file_name)
             callback(name)

@@ -11,6 +11,7 @@ from .Dialogs import chooseDir, newNote
 from ...Utils.FileSystemModel import FileSystemModel
 from ...Utils.constants import ASSET_ATLAS
 from ...Utils.FileSystem import get_unique_name, newFile
+from ...Utils.i18n import Language
 
 import os
 import shutil
@@ -134,26 +135,28 @@ class FileTreeRecycle(RecycleView):
 
 
 class toolBar(BoxLayout):
-    def __init__(self, **kwargs):
+    def __init__(self, language: Language, **kwargs):
         super().__init__(**kwargs)
         self.orientation = "horizontal"
         self.size_hint = (1, 0.05)
-        self.up = customButton(text="up")
+        self.up = customButton(text=language.get("return", "TreeFileView", "return"))
         self.add_widget(self.up)
-        self.mkdir = customButton(text="mkdir")
+        self.mkdir = customButton(text=language.get("mkdir", "TreeFileView", "new dir"))
         self.add_widget(self.mkdir)
-        self.newfile = customButton(text="new file")
+        self.newfile = customButton(text=language.get("newFile", "TreeFileView", "new file"))
         self.add_widget(self.newfile)
-        self.remove = customButton(text="remove")
+        self.remove = customButton(text=language.get("remove", "TreeFileView", "remove"))
         self.add_widget(self.remove)
-        self.change_dir = customButton(text="change dir")
+        self.change_dir = customButton(text=language.get("ChangeProfile", "Configs", "change Profile"))
         self.add_widget(self.change_dir)
 
 class FileTreeView(BoxLayout):
-    def __init__(self, path, **kwargs):
+    def __init__(self, path, language: Language, **kwargs):
         super().__init__(**kwargs)
         self.orientation = 'vertical'
-        self.toolBar = toolBar()
+        self.language = language
+
+        self.toolBar = toolBar(language)
         self.add_widget(self.toolBar)
         self.FileRecycle = FileTreeRecycle(path)
         self.add_widget(self.FileRecycle)
@@ -176,7 +179,7 @@ class FileTreeView(BoxLayout):
          self.bg_rect.size = self.size
 
     def newFile(self, *args):
-         pop = newNote(self.FileRecycle.reloadPath, ["*.md"])
+         pop = newNote(self.FileRecycle.reloadPath, ["*.md"], self.language)
          pop.FileChooser.path = self.FileRecycle.actualPath
 
     def removeFile(self, *args):

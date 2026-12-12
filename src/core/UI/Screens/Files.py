@@ -3,10 +3,10 @@ from ..customWidgets.FileTreeView import FileTreeView
 
 
 class Files(Screen):
-    def __init__(self, **kw):
+    def __init__(self,language, **kw):
         super().__init__(**kw)
         self.name = "Files"
-        self.FileView = FileTreeView("./")
+        self.FileView = FileTreeView("./", language)
         self.add_widget(self.FileView)
 
     def on_enter(self, *args):

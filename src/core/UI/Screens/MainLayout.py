@@ -49,17 +49,19 @@ class ScreenBar(BoxLayout):
 
 
 class MainLayout(BoxLayout):
-    def __init__(self, **kwargs):
+    def __init__(self, language, **kwargs):
         super().__init__(**kwargs)
         self.orientation = "vertical"
         self.manager = ScreenManager()
-        self.EditorScreen = MDEditor()
-        self.FilesScreen = Files()
+        self.EditorScreen = MDEditor(language)
+        self.FilesScreen = Files(language)
         self.manager.add_widget(self.FilesScreen)
         self.manager.add_widget(self.EditorScreen)
         self.bar = ScreenBar()
         self.add_widget(self.manager)
         self.add_widget(self.bar)
+
+
 
         self.FilesScreen.FileView.FileRecycle.clickFile = self.clickFile
 
@@ -77,6 +79,7 @@ class MainLayout(BoxLayout):
             )
 
         self.bind(pos=self.update_bg, size=self.update_bg)
+
         
     def update_bg(self, *args):
         self.bg_rect.size = self.size

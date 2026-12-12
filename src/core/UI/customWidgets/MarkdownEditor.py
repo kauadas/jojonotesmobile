@@ -13,6 +13,7 @@ from urllib.parse import urlparse, unquote
 from .MarkdownPreview import MarkdownPreview
 from kivy.utils import get_color_from_hex as hexColor
 from ...Utils.FileSystem import read_file, write_file
+from ...Utils.i18n import Language
 from .Dialogs import saveFile
 from .customButton import customButton
 import os
@@ -87,15 +88,16 @@ class Editor(CodeInput):
 
 
 class MarkdownEditor(BoxLayout):
-    def __init__(self, **kwargs):
+    def __init__(self, language: Language, **kwargs):
         super().__init__(**kwargs)
         self.orientation = "vertical"
+        self.language = language
         self.tabs = TabbedPanel(do_default_tab=False)
 
         self.actualPath = ""
 
         self.textEditor = Editor()
-        tabEditor = CustomTab(text="Editor")
+        tabEditor = CustomTab(text=language.get("Editor", "MDEditor", "Editor"))
         tabEditor.add_widget(self.textEditor)
         self.event = None
         self.textEditor.bind(text=lambda i, x: self.schedule_render())
@@ -106,14 +108,14 @@ class MarkdownEditor(BoxLayout):
 
         self.Preview.redirect = self.redirect
         self.await_sync = False
-        tabPreview = CustomTab(text="Preview")
+        tabPreview = CustomTab(text=language.get("Preview", "MDEditor", "Preview"))
         tabPreview.add_widget(self.Preview)
 
         self.tabs.add_widget(tabEditor)
         self.tabs.add_widget(tabPreview)
 
         btn_layout = BoxLayout(orientation="horizontal", size_hint=(1, 0.05))
-        save_btn = customButton(text="save", on_release = self.save)
+        save_btn = customButton(text=language.get("save", default="save"), on_release = self.save)
         btn_layout.add_widget(save_btn)
 
 
@@ -138,7 +140,7 @@ class MarkdownEditor(BoxLayout):
             self.document.save(self.actualPath)
 
         else:
-            pop = saveFile(self.document.save, [".md"])
+            pop = saveFile(self.document.save, [".md"], self.language)
             pop.FileChooser.path = self.actualPath
 
 

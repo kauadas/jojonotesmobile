@@ -15,12 +15,14 @@
     "TreeFileView": {
     "button_unselect": "desmarcar tudo.",
     "mkdir": "novo diretório",
+    "newFile": "Novo Arquivo",
     "file_name": "nome do arquivo",
     "file_extension_warning": "não foi possivel criar o arquivo \n extensão incompativel",
     "dir_name": "nome da pasta",
     "del_file_warning": "Você tem certeza que deseja deletar este arquivo? \n {filename}",
     "options": "Opções",
     "remove": "remover",
+    "return": "Retornar",
     "rename_title": "Renomear",
     "rename_text": "Escolha um novo nome: "
 },
@@ -41,7 +43,7 @@
 
     "MDEditor": {
         "BlankNote": "Sem Nota Selecionada",
-        "Preview": "Preview",
+        "Preview": "Prévia",
         "Editor": "Editor",
         "link_file": "Conectar Nota",
         "Text_here": "texto aqui",
