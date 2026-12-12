@@ -9,7 +9,7 @@ version = 0.0.2
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,md,json
 
-requirements = python3,kivy,pyjnius,markdown-it-py, pygments
+requirements = python3,kivy,pyjnius,markdown-it-py[linkify], pygments
 
 orientation = portrait
 

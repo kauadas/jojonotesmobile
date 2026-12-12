@@ -18,7 +18,7 @@ class ProfileCreator(Screen):
         self.name = "ProfileCreator"
         layout.bind(minimum_height=layout.setter("height"))
         self.rootPath = ""
-        self.Language = ""
+        self.language = language.path
 
         name_layout = BoxLayout(orientation="horizontal", size_hint_y=None, height=60)
         name_label = Label(text=language.get("ProfileName", "Configs", "Name"))

@@ -5,6 +5,7 @@ __all__ = ["Language"]
 
 class Language:
     def __init__(self, path):
+        self.path = path
         self.name = os.path.split(path)[-1]
         self.data = load_json(path)
 

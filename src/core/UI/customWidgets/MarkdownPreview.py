@@ -11,7 +11,7 @@ import logging
 from .MarkdownBlocks import Block
 
 executor = ThreadPoolExecutor(max_workers=1)
-Converter = MarkdownIt(renderer_cls=MDtoKivyRenderer)
+Converter = MarkdownIt("gfm-like2", renderer_cls=MDtoKivyRenderer)
 original_validate = Converter.validateLink
 
 def validate_link(url):
