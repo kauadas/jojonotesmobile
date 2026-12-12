@@ -3,14 +3,14 @@ from kivy.uix.scrollview import ScrollView
 from kivy.uix.boxlayout import BoxLayout
 from kivy.utils import get_color_from_hex as hexColor
 from ..customWidgets.customButton import customButton as Button
-from ...Utils.Paths import get_languages
+from ...Utils.Paths import get_languages, get_executable_path
 import os
 
 class LanguageSelector(Popup):
-    def __init__(self, root, callback, **kw):
+    def __init__(self, callback, **kw):
         super().__init__(**kw)
-        self.root = root
         layout = BoxLayout(orientation="vertical")
+        root = get_executable_path()
         path = get_languages(root)
         languages = [language for language in os.listdir(path) if language.endswith(".json")]
         self.select = None
@@ -30,7 +30,7 @@ class LanguageSelector(Popup):
             )
 
             
-            btn.on_release = lambda btn_= btn, language_=os.path.join(root, language), *args: self.select_(btn=btn_, language=language_)
+            btn.on_release = lambda btn_= btn, language_=os.path.join(path, language), *args: self.select_(btn=btn_, language=language_)
             LanguagesView.add_widget(btn)
             print(i)
             if i == 0:
@@ -40,13 +40,17 @@ class LanguageSelector(Popup):
         layout.add_widget(scroll)
         self.add_widget(layout)
         self.ok = Button(normal=(0,0.7,0.3,1),text="OK",size_hint_y=0.1)
-        self.ok.on_release = lambda : callback(self.select)
+        self.ok.on_release = lambda : self.on_select(callback)
         layout.add_widget(self.ok)
 
         self.open()
-        
+
+    def on_select(self, callback):
+        callback(self.select)
+        self.dismiss()
 
     def select_(self, language, btn=None):
+        
         
         if self.btn:
             self.btn.normal = hexColor("#282a36")

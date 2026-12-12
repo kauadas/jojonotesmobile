@@ -1,9 +1,11 @@
 from .FileSystem import load_json
+import os
 
 __all__ = ["Language"]
 
 class Language:
     def __init__(self, path):
+        self.name = os.path.split(path)[-1]
         self.data = load_json(path)
 
     def get(self, key: str, category: str | None = None, default: str = ""):

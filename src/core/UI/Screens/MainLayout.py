@@ -52,16 +52,18 @@ class MainLayout(BoxLayout):
     def __init__(self, language, **kwargs):
         super().__init__(**kwargs)
         self.orientation = "vertical"
+        self.profile = None
+
         self.manager = ScreenManager()
         self.EditorScreen = MDEditor(language)
         self.FilesScreen = Files(language)
         self.manager.add_widget(self.FilesScreen)
         self.manager.add_widget(self.EditorScreen)
+
         self.bar = ScreenBar()
+
         self.add_widget(self.manager)
         self.add_widget(self.bar)
-
-
 
         self.FilesScreen.FileView.FileRecycle.clickFile = self.clickFile
 
@@ -91,3 +93,12 @@ class MainLayout(BoxLayout):
     def clickFile(self, path):
         self.EditorScreen.markdownEditor.document.load(path)
         self.setScreen("MDEditor")
+
+    def loadProfile(self, profile):
+        self.FilesScreen.FileView.setRoot(profile.root)
+
+        if profile.last_file:
+            self.EditorScreen.markdownEditor.document.load(profile.last_file)
+
+        self.profile = profile
+        self.setScreen("Files")

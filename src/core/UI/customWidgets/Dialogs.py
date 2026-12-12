@@ -1,5 +1,6 @@
 from kivy.uix.boxlayout import BoxLayout
 from .customButton import customButton as Button
+from kivy.uix.label import Label
 from kivy.uix.filechooser import FileChooserListView
 from kivy.uix.textinput import TextInput
 from kivy.uix.popup import Popup
@@ -117,10 +118,12 @@ class chooseDir(Popup):
         self.title = "choose a dir"
         layout = BoxLayout(orientation="vertical")
         self.FileChooser = FileChooserListView(filters="", dirselect=True, path=HOME)
-        btn_layout = BoxLayout(orientation="horizontal", size_hint=(1, 0.05))
+        btn_layout = BoxLayout(orientation="horizontal", size_hint=(1, 0.05), spacing=10)
         select_btn = Button(text="Select", on_release=lambda *args: self.on_select(callback))
+        create_btn = Button(text="New dir", on_release=lambda *args: self.on_create())
         cancel_btn = Button(text="Cancel", on_release=self.dismiss)
         btn_layout.add_widget(select_btn)
+        btn_layout.add_widget(create_btn)
         btn_layout.add_widget(cancel_btn)
 
         layout.add_widget(self.FileChooser)
@@ -131,4 +134,60 @@ class chooseDir(Popup):
     def on_select(self, callback):
         select_dir = self.FileChooser.selection[0] if self.FileChooser.selection else self.FileChooser.path
         callback(select_dir)
+        self.dismiss()
+
+    def on_create(self):
+        path = self.FileChooser.selection[0] if self.FileChooser.selection else self.FileChooser.path
+        MakeDir(path, self.on_mkdir)
+
+    def on_mkdir(self, path):
+        self.FileChooser.path = path
+
+class Warning(Popup):
+    def __init__(self, text, callback = None, **kwargs):
+        super().__init__(**kwargs)
+        self.size_hint = (0.4,0.4)
+        layout = BoxLayout(orientation="vertical", spacing=10)
+        label = Label(text=text)
+        self.callback = callback
+
+        btn_layout = BoxLayout(orientation="horizontal", spacing=10, padding=[20,20])
+        ok_btn = Button(text="Ok", on_release=lambda *args: self.on_btn(1))
+        cancel_btn = Button(text="Cancel", on_release=lambda *args: self.on_btn(0))
+        btn_layout.add_widget(ok_btn)
+        btn_layout.add_widget(cancel_btn)
+
+        layout.add_widget(label)
+        layout.add_widget(btn_layout)
+        self.add_widget(layout)
+
+    def on_btn(self, code):
+        if self.callback:
+            self.callback(code)
+        self.dismiss()
+
+
+class MakeDir(Popup):
+    def __init__(self, path,callback=None, **kwargs):
+        super().__init__(**kwargs)
+        layout = BoxLayout(orientation="vertical", padding=[20,200])
+        self.path = path
+        self.name = TextInput(text="new dir", size_hint_y=None, height=60)
+
+        btn_layout = BoxLayout(orientation="horizontal", padding=[20,20], spacing=20)
+        create_btn = Button(text="create", on_release=lambda *args: self.create(callback))
+        cancel_btn = Button(text="Cancel", on_release=lambda *args: self.dismiss())
+        btn_layout.add_widget(create_btn)
+        btn_layout.add_widget(cancel_btn)
+
+        layout.add_widget(self.name)
+        layout.add_widget(btn_layout)
+
+        self.add_widget(layout)
+        self.open()
+
+    def create(self, callback):
+        dir_name = get_unique_name(self.path, self.name.text)
+        os.mkdir(dir_name)
+        callback(dir_name)
         self.dismiss()
