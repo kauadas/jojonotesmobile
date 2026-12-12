@@ -27,5 +27,5 @@ def get_last_state():
 def get_profile_json(profile) -> str:
     return profile.root+"/profile.json"
 
-def get_languages(root):
-    return root+"/languages"
+def get_languages():
+    return App.get_running_app().directory+"/languages"
