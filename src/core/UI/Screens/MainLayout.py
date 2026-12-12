@@ -31,7 +31,7 @@ class ScreenBar(BoxLayout):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.orientation = "horizontal"
-        self.size_hint = (1, 0.1)
+        self.size_hint = (1, 0.05)
         self.buttons = []
 
     def addButton(self, text, function):

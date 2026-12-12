@@ -25,7 +25,6 @@ class DocumentFile:
     def __init__(self, MDEditor):
         self.MDEditor = MDEditor
 
-    
     def load(self, path):
         if path and os.path.isfile(path):
             self.MDEditor.actualPath = path
@@ -79,7 +78,7 @@ class Editor(CodeInput):
         
         self.background_color = hexColor("#21222c")
         self.foreground_color = hexColor("#f8f8f2")
-        self.font_size = font_size
+        self.font_size = font_size * 1.5
 
 
 class MarkdownEditor(BoxLayout):

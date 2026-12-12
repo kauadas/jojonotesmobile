@@ -4,10 +4,10 @@ title = Jojo Notes
 package.name = jojonotes
 package.domain = org.jojonotes
 
-version = 0.0.1
+version = 0.0.2
 
 source.dir = .
-source.include_exts = py,png,jpg,kv,atlas,md
+source.include_exts = py,png,jpg,kv,atlas,md,json
 
 requirements = python3,kivy,pyjnius,markdown-it-py, pygments
 

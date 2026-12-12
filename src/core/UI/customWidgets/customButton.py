@@ -3,14 +3,16 @@ from kivy.graphics import Color, RoundedRectangle
 from kivy.utils import get_color_from_hex as hexColor
 
 class customButton(Button):
-    def __init__(self, **kwargs):
+    def __init__(self, normal=hexColor("#282a36"), down=hexColor("#21222c"), **kwargs):
         super().__init__(**kwargs)
         self.background_color = (0,0,0,0)
         self.background_down = ""
         self.background_normal = ""
+        self.normal = normal
+        self.down = down
 
         with self.canvas.before:
-            self.bg_color = Color(*hexColor("#282a36"))
+            self.bg_color = Color(*self.normal)
             self.bg_rect = RoundedRectangle(
                 pos=self.pos,
                 size=self.size,
@@ -22,9 +24,9 @@ class customButton(Button):
 
     def update_state(self, *args):
         if self.state == "down":
-            self.bg_color.rgba = hexColor("#21222c")
+            self.bg_color.rgba = self.down
         else:
-            self.bg_color.rgba = hexColor("#282a36")
+            self.bg_color.rgba = self.normal
 
 
     def update_bg(self, *args):
