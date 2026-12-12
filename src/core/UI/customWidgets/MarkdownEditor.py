@@ -1,11 +1,8 @@
 from kivy.uix.codeinput import CodeInput
-from pygments.lexers.markup import MarkdownLexer
 
-from kivy.uix.label import Label
-from kivy.uix.checkbox import CheckBox
+
 from kivy.uix.boxlayout import BoxLayout
-from kivy.uix.scrollview import ScrollView
-from kivy.graphics import Color, Rectangle, RoundedRectangle
+from kivy.graphics import Color, RoundedRectangle
 
 from kivy.uix.tabbedpanel import TabbedPanel, TabbedPanelItem
 from kivy.clock import Clock
@@ -15,7 +12,9 @@ from urllib.parse import urlparse, unquote
 
 from .MarkdownPreview import MarkdownPreview
 from kivy.utils import get_color_from_hex as hexColor
-from ...Utils.FileSystem import read_file
+from ...Utils.FileSystem import read_file, write_file
+from .Dialogs import saveFile
+from .customButton import customButton
 import os
 
 font_size = 15
@@ -24,6 +23,12 @@ font_size = 15
 class DocumentFile:
     def __init__(self, MDEditor):
         self.MDEditor = MDEditor
+
+    def save(self, path):
+        print(path)
+        if path:
+            self.MDEditor.actualPath = path
+            write_file(path, self.MDEditor.textEditor.text)
 
     def load(self, path):
         if path and os.path.isfile(path):
@@ -107,7 +112,13 @@ class MarkdownEditor(BoxLayout):
         self.tabs.add_widget(tabEditor)
         self.tabs.add_widget(tabPreview)
 
+        btn_layout = BoxLayout(orientation="horizontal", size_hint=(1, 0.05))
+        save_btn = customButton(text="save", on_release = self.save)
+        btn_layout.add_widget(save_btn)
+
+
         self.add_widget(self.tabs)
+        self.add_widget(btn_layout)
 
     def schedule_render(self):
         if self.await_sync: return
@@ -122,24 +133,14 @@ class MarkdownEditor(BoxLayout):
         self.Preview.render(self.textEditor.text)
         self.await_sync = False
 
-    def turn_checklist(self, cb, value):
-        if self.await_sync:
-            return
+    def save(self, *args):
+        if self.actualPath:
+            self.document.save(self.actualPath)
 
-        line = cb.line
-        actual_text = self.textEditor.text.splitlines()
+        else:
+            pop = saveFile(self.document.save, [".md"])
+            pop.FileChooser.path = self.actualPath
 
-        if line >= len(actual_text):
-            return
-
-        actual_text[line] = re.sub(
-            r'^(\s*[-*+]\s+\[)[ xX](\])',
-            lambda m: m.group(1) + ('x' if value else ' ') + m.group(2),
-            actual_text[line],
-            count=1
-        )
-
-        self.textEditor.text = "\n".join(actual_text)
 
     def redirect(self, ref):
         path = unquote(urlparse(ref).path)

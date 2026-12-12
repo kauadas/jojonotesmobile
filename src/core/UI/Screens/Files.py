@@ -8,3 +8,7 @@ class Files(Screen):
         self.name = "Files"
         self.FileView = FileTreeView("./")
         self.add_widget(self.FileView)
+
+    def on_enter(self, *args):
+        self.FileView.FileRecycle.reloadPath()
+        return super().on_enter(*args)

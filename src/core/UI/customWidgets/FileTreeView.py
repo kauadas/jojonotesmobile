@@ -7,7 +7,7 @@ from kivy.uix.image import Image
 from kivy.graphics import Color, Rectangle
 from kivy.utils import get_color_from_hex as hexColor
 from .customButton import customButton
-from .Dialogs import chooseDir
+from .Dialogs import chooseDir, newNote
 from ...Utils.FileSystemModel import FileSystemModel
 from ...Utils.constants import ASSET_ATLAS
 from ...Utils.FileSystem import get_unique_name, newFile
@@ -176,9 +176,8 @@ class FileTreeView(BoxLayout):
          self.bg_rect.size = self.size
 
     def newFile(self, *args):
-         name = get_unique_name(self.FileRecycle.actualPath, "new note.md")
-         newFile(name)
-         self.FileRecycle.reloadPath()
+         pop = newNote(self.FileRecycle.reloadPath, ["*.md"])
+         pop.FileChooser.path = self.FileRecycle.actualPath
 
     def removeFile(self, *args):
         if self.FileRecycle.select:
