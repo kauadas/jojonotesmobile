@@ -43,7 +43,7 @@ if platform == "android":
             importlib.invalidate_caches()
 
     from kivy.core.window import Window
-    Window.softinput_mode = "below_target"
+    Window.softinput_mode = "scale"
 
 else:
     from kivy.core.window import Window
