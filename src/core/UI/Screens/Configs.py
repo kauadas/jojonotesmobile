@@ -49,15 +49,12 @@ class Config(Screen):
         self.changeProfileInput.on_release = self.start_change_profile
         self.changeProfile.add_widget(self.changeProfileInput)
 
-<<<<<<< HEAD
-=======
         self.NewProfile = BoxLayout(orientation="horizontal", size_hint_y=None, height=60)
         self.NewProfileInput = Button(normal=hexColor("#bd93f9"), down=hexColor("#855bc0"),
                                             text=language.get("NewProfile", "Configs", "new profile"))
         self.NewProfileInput.on_release = self.start_new_profile
         self.NewProfile.add_widget(self.NewProfileInput)
 
->>>>>>> 13447ff (Bump version to 0.1.6 in buildozer.spec; add new profile functionality in Config screen and adjust MainLayout behavior)
         root_layout = BoxLayout(orientation="horizontal", size_hint_y=None, height=60)
         root_label = Label(text=language.get("ProfilePath", "Configs", "Root Path of the profile"))
         self.root_input = Button(normal=hexColor("#bd93f9"), down=hexColor("#855bc0"), text=language.get("select_path", default="select a path"))
@@ -74,10 +71,7 @@ class Config(Screen):
 
         self.container.add_widget(name_layout)
         self.container.add_widget(self.changeProfile)
-<<<<<<< HEAD
-=======
         self.container.add_widget(self.NewProfile)
->>>>>>> 13447ff (Bump version to 0.1.6 in buildozer.spec; add new profile functionality in Config screen and adjust MainLayout behavior)
         self.container.add_widget(root_layout)
         self.container.add_widget(language_layout)
         
@@ -120,11 +114,7 @@ class Config(Screen):
 
     def select_root(self, path):
         self.rootPath = path
-<<<<<<< HEAD
-        self.root_input.text = path.split("/")[-1]
-=======
         self.root_input.text = path.split("/")[-1]
 
     def start_new_profile(self):
          self.parent.parent.CreateNewProfile(self.parent.parent.loadProfile)
->>>>>>> 13447ff (Bump version to 0.1.6 in buildozer.spec; add new profile functionality in Config screen and adjust MainLayout behavior)

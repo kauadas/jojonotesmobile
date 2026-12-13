@@ -8,10 +8,6 @@ from .Files import Files
 from .ProfileCreator import ProfileCreator
 from .Configs import Config
 from ...Utils.Paths import get_last_state
-<<<<<<< HEAD
-
-=======
->>>>>>> 13447ff (Bump version to 0.1.6 in buildozer.spec; add new profile functionality in Config screen and adjust MainLayout behavior)
 
 bar_size = 0.05
 class ScreenButton(Button):

@@ -4,7 +4,7 @@ title = Jojo Notes
 package.name = jojonotes
 package.domain = org.jojonotes
 
-version = 0.1.5
+version = 0.1.6
 
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,md,json
