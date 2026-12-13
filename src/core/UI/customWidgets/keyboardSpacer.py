@@ -1,5 +1,5 @@
 from kivy.uix.widget import Widget
-from kivy.core.window import Window
+from kivy.metrics import dp
 
 class KeyboardSpacer(Widget):
     def __init__(self, **kwargs):
@@ -7,7 +7,11 @@ class KeyboardSpacer(Widget):
         self.size_hint_y = None
         self.height = 0
 
-        Window.bind(keyboard_height=self.on_keyboard_height)
+    def on_focus(self, ins, focused):
+        if focused:
+            self.size_hint_y = 1
 
-    def on_keyboard_height(self, window, height):
-        self.height = height
+        else:
+            self.size_hint_y = None
+            self.height = 0
+            

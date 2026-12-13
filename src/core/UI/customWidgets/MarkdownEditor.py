@@ -144,7 +144,9 @@ class MarkdownEditor(BoxLayout):
 
         self.add_widget(self.tabs)
         self.add_widget(btn_layout)
-        self.add_widget(KeyboardSpacer())
+        keyboardspacer = KeyboardSpacer()
+        self.add_widget(keyboardspacer)
+        self.textEditor.bind(focus=keyboardspacer.on_focus)
 
     def schedule_render(self):
         if self.await_sync: return
