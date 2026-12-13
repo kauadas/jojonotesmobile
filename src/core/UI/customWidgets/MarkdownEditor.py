@@ -97,12 +97,12 @@ class ActionButtons(BoxLayout):
     def __init__(self,MDEditor: "MarkdownEditor", **kwargs):
         super().__init__(**kwargs)
         self.orientation = "horizontal"
-        self.size_hint = (1, 0.05)
+        self.size_hint = (1, 0.1)
         self.editor = MDEditor
         self.spacing = dp(3)
         fs = dp(12)
         def addButton(text, on_release):
-            btn = customButton(text=self.editor.language.get(text, "MDToolBar", default=text),
+            btn = customButton(normal=hexColor("#865ebf"), text=self.editor.language.get(text, "MDToolBar", default=text),
                                 on_release = on_release, font_size=fs)
             self.add_widget(btn)
 
@@ -117,6 +117,7 @@ class MarkdownEditor(BoxLayout):
     def __init__(self, language: Language, **kwargs):
         super().__init__(**kwargs)
         self.orientation = "vertical"
+        self.spacing = dp(4)
         self.language = language
         self.tabs = TabbedPanel(do_default_tab=False)
 
@@ -168,7 +169,8 @@ class MarkdownEditor(BoxLayout):
         else:
             pop = saveFile(self.document.save, [".md"], self.language)
             pop.FileChooser.path = self.actualPath
-
+        
+        self.textEditor.focus = True
         self.on_save()
 
     def on_save(self):
@@ -193,5 +195,6 @@ class MarkdownEditor(BoxLayout):
         suffix = suffix if suffix is not None else prefix
         self.textEditor.delete_selection()
         self.textEditor.insert_text(f"{prefix}{select}{suffix}")
+        self.textEditor.focus = True
 
 

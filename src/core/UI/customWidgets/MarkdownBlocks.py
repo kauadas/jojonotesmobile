@@ -111,6 +111,7 @@ class List(Label):
 
             else:
                 text += f'{item["index"] + 1}. {item["text"]}' if ordered else f'• {item["text"]}'
+                text += "\n"
 
         self.text = text
 
