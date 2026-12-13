@@ -8,6 +8,8 @@ from kivy.utils import get_color_from_hex as hexColor
 from kivy.metrics import dp
 from kivy.graphics import Color, Rectangle
 
+from ...Utils.Dynamics import responsive_font
+
 class DynamicLabel(Label):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -95,12 +97,22 @@ class Code(DynamicLabel):
 class List(Label):
     def __init__(self, ordered, items, **kwargs):
         super().__init__(**kwargs)
+        self.markup = True
+        print(items)
 
-        self.text = "\n".join(
-            f'{item["index"] + 1}. {item["text"]}'
-            if ordered else f'• {item["text"]}'
-            for item in items
-        )
+        text = ""
+
+        i = 0
+        for item in items:
+            if item["checkbox"]:#808080
+                checkBox = "[color=#008000][X][/color]" if item["checked"] else "[color=#808080][ ][/color]"
+                text += f"{checkBox} {item["text"]}\n"
+                i += 1
+
+            else:
+                text += f'{item["index"] + 1}. {item["text"]}' if ordered else f'• {item["text"]}'
+
+        self.text = text
 
         self.markup = True
         self.size_hint_y = None
@@ -129,9 +141,9 @@ class Cell(Label):
             )
 
         self.size_hint_y = None
-        self.halign = "left"
+        self.halign = "center"
         self.valign = "middle"
-        self.padding = (dp(20), dp(20))
+        self.padding = (dp(0), dp(2))
 
         self.bind(size=self.update_bg, pos=self.update_bg)
         self.bind(width=self.update_text_size)

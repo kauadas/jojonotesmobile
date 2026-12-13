@@ -17,6 +17,7 @@ class ProfileCreator(Screen):
         layout.padding = [20,200]
         self.name = "ProfileCreator"
         layout.bind(minimum_height=layout.setter("height"))
+        self.callback = callback
         self.rootPath = ""
         self.language = language.path
 
@@ -41,7 +42,7 @@ class ProfileCreator(Screen):
         language_layout.add_widget(self.language_input)
 
         self.ok = Button(normal=(0,0.7,0.3,1),text="OK",size_hint_y=None, height=60)
-        self.ok.on_release = lambda : self.on_ok(callback)
+        self.ok.on_release = lambda : self.on_ok()
 
         layout.add_widget(name_layout)
         layout.add_widget(root_layout)
@@ -67,11 +68,11 @@ class ProfileCreator(Screen):
         print(language)
         Warning("alterações de linguagem só serão \n aplicadas de fato, \n após reiniciar o aplicativo.").open()
 
-    def on_ok(self, callback):
+    def on_ok(self):
         if not (self.name_input.text and self.rootPath and self.language):
             print("no")
             return
         
         profile = Profile(self.name_input.text, "", self.rootPath, self.language)
-        if callback:
-            callback(profile)
+        if self.callback:
+            self.callback(profile)

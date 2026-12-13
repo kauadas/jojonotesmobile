@@ -18,18 +18,20 @@ class ListHandler:
                     } | theme.copy()
                 }
 
-    def open_item(self, *args):
+    def open_item(self,token, *args):
         index = len(self.list_stack)
+        checklist = token.attrGet("class") == "task-list-item"
         self.list_stack.append({
             "index": index,
-            "text": ""
+            "text": "",
+            "checkbox": checklist,
+            "checked": token.meta.get("checked") if checklist else None
         })
 
     def inline(self, text):
         self.list_stack[-1]["text"] = text.expandtabs(4)
 
     def close(self, *args):
-        print(self.data)
         self.data["args"]["items"] = self.list_stack
         self.list_stack = []
         self.renderer.result.append(self.data)

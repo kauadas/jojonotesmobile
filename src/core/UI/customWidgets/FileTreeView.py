@@ -6,6 +6,7 @@ from kivy.uix.label import Label
 from kivy.uix.image import Image
 from kivy.graphics import Color, Rectangle
 from kivy.utils import get_color_from_hex as hexColor
+from kivy.metrics import dp
 from .customButton import customButton
 from .Dialogs import chooseDir, newNote
 from ...Utils.FileSystemModel import FileSystemModel
@@ -92,11 +93,11 @@ class FileTreeRecycle(RecycleView):
         super().__init__(**kwargs)
         layout = RecycleBoxLayout(
                     orientation="vertical",
-                    default_size=(None, 60),
+                    default_size=(None, dp(60)),
                     default_size_hint=(1, None),
                     size_hint=(1,None),
-                    spacing=5,
-                    padding=[20,20]
+                    spacing=dp(5),
+                    padding=[dp(20),dp(20)]
                 )
 
         layout.bind(
@@ -139,15 +140,16 @@ class toolBar(BoxLayout):
         super().__init__(**kwargs)
         self.orientation = "horizontal"
         self.size_hint = (1, 0.05)
-        self.up = customButton(text=language.get("return", "TreeFileView", "return"))
+        fs = dp(9)
+        self.up = customButton(text=language.get("return", "TreeFileView", "return"), font_size=fs)
         self.add_widget(self.up)
-        self.mkdir = customButton(text=language.get("mkdir", "TreeFileView", "new dir"))
+        self.mkdir = customButton(text=language.get("mkdir", "TreeFileView", "new dir"), font_size=fs)
         self.add_widget(self.mkdir)
-        self.newfile = customButton(text=language.get("newFile", "TreeFileView", "new file"))
+        self.newfile = customButton(text=language.get("newFile", "TreeFileView", "new file"), font_size=fs)
         self.add_widget(self.newfile)
-        self.remove = customButton(text=language.get("remove", "TreeFileView", "remove"))
+        self.remove = customButton(text=language.get("remove", "TreeFileView", "remove"), font_size=fs)
         self.add_widget(self.remove)
-        self.change_dir = customButton(text=language.get("ChangeProfile", "Configs", "change Profile"))
+        self.change_dir = customButton(text=language.get("ChangeProfile", "Configs", "change Profile"), font_size=fs)
         self.add_widget(self.change_dir)
 
 class FileTreeView(BoxLayout):

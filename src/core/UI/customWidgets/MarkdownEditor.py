@@ -1,9 +1,6 @@
 from kivy.uix.codeinput import CodeInput
-
-
 from kivy.uix.boxlayout import BoxLayout
 from kivy.graphics import Color, RoundedRectangle
-
 from kivy.uix.tabbedpanel import TabbedPanel, TabbedPanelItem
 from kivy.clock import Clock
 
@@ -12,13 +9,14 @@ from urllib.parse import urlparse, unquote
 
 from .MarkdownPreview import MarkdownPreview
 from kivy.utils import get_color_from_hex as hexColor
+from kivy.metrics import dp
 from ...Utils.FileSystem import read_file, write_file
 from ...Utils.i18n import Language
 from .Dialogs import saveFile
 from .customButton import customButton
 import os
 
-font_size = 15
+font_size = dp(15)
 
 
 class DocumentFile:
@@ -81,11 +79,38 @@ class CustomTab(TabbedPanelItem):
 class Editor(CodeInput):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        
         self.background_color = hexColor("#21222c")
         self.foreground_color = hexColor("#f8f8f2")
         self.font_size = font_size * 1.5
+        self.saved_selection = (0,0)
 
+    def on_focus(self, instance, focused):
+        if not focused:
+            start = self.selection_from
+            end = self.selection_to
+
+            if start != end:
+                self.saved_selection = (start, end)
+
+class ActionButtons(BoxLayout):
+    def __init__(self,MDEditor: "MarkdownEditor", **kwargs):
+        super().__init__(**kwargs)
+        self.orientation = "horizontal"
+        self.size_hint = (1, 0.05)
+        self.editor = MDEditor
+        self.spacing = dp(3)
+        fs = dp(12)
+        def addButton(text, on_release):
+            btn = customButton(text=self.editor.language.get(text, "MDToolBar", default=text),
+                                on_release = on_release, font_size=fs)
+            self.add_widget(btn)
+
+        addButton("save", lambda *args: self.editor.document.save(self.editor.actualPath))
+        addButton("Header", lambda *args: self.editor.wrap_selection("#", "text", ""))
+        addButton("List", lambda *args: self.editor.wrap_selection("- ", "item", "\n"))
+        addButton("Bold", lambda *args: self.editor.wrap_selection("**", "text"))
+        addButton("Italic", lambda *args: self.editor.wrap_selection("*", "text"))
+        addButton("Code", lambda *args: self.editor.wrap_selection("```", "code"))
 
 class MarkdownEditor(BoxLayout):
     def __init__(self, language: Language, **kwargs):
@@ -114,10 +139,7 @@ class MarkdownEditor(BoxLayout):
         self.tabs.add_widget(tabEditor)
         self.tabs.add_widget(tabPreview)
 
-        btn_layout = BoxLayout(orientation="horizontal", size_hint=(1, 0.05))
-        save_btn = customButton(text=language.get("save", default="save"), on_release = self.save)
-        btn_layout.add_widget(save_btn)
-
+        btn_layout = ActionButtons(self)
 
         self.add_widget(self.tabs)
         self.add_widget(btn_layout)
@@ -147,3 +169,20 @@ class MarkdownEditor(BoxLayout):
     def redirect(self, ref):
         path = unquote(urlparse(ref).path)
         self.document.load(path)
+
+    def wrap_selection(self, prefix, placeholder: str, suffix = None):
+        start = self.textEditor.selection_from
+        end = self.textEditor.selection_to
+
+        selection = self.textEditor.saved_selection
+        self.textEditor.select_text(selection[1], selection[0])
+        select_text = self.textEditor.selection_text 
+
+
+
+        select = select_text if select_text else placeholder
+        suffix = suffix if suffix is not None else prefix
+        self.textEditor.delete_selection()
+        self.textEditor.insert_text(f"{prefix}{select}{suffix}")
+
+

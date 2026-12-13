@@ -45,6 +45,9 @@ if platform == "android":
     from kivy.core.window import Window
     Window.softinput_mode = "below_target"
 
+else:
+    from kivy.core.window import Window
+    Window.size = (384,726)
 
 from kivy.app import App
 from kivy.clock import Clock
@@ -70,9 +73,7 @@ class MyApp(App):
         self.main = MainLayout(self.language)
 
         if not profile:
-            pc = ProfileCreator(self.language, self.main.loadProfile)
-            self.main.manager.add_widget(pc)
-            self.main.setScreen("ProfileCreator")
+            self.main.CreateNewProfile(self.main.loadProfile)
 
         else:
             self.main.loadProfile(profile)

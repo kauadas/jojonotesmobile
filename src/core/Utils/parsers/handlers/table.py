@@ -42,7 +42,6 @@ class TableHandler:
     def close(self, *args):
         self.data["args"]["header"] = self.header
         self.data["args"]["rows"] = self.rows
-        print(self.data)
         self.renderer.result.append(self.data)
         self.rows = []
         self.header = []

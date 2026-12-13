@@ -5,6 +5,7 @@ from kivy.utils import get_color_from_hex as hexColor
 from kivy.uix.screenmanager import ScreenManager
 from .MDEditor import MDEditor
 from .Files import Files
+from .ProfileCreator import ProfileCreator
 
 class ScreenButton(Button):
     def __init__(self, **kwargs):
@@ -57,8 +58,10 @@ class MainLayout(BoxLayout):
         self.manager = ScreenManager()
         self.EditorScreen = MDEditor(language)
         self.FilesScreen = Files(language)
+        self.profileCreator = ProfileCreator(language)
         self.manager.add_widget(self.FilesScreen)
         self.manager.add_widget(self.EditorScreen)
+        self.manager.add_widget(self.profileCreator)
 
         self.bar = ScreenBar()
 
@@ -82,6 +85,9 @@ class MainLayout(BoxLayout):
 
         self.bind(pos=self.update_bg, size=self.update_bg)
 
+    def CreateNewProfile(self, callback):
+        self.profileCreator.callback = callback
+        self.setScreen("ProfileCreator")
         
     def update_bg(self, *args):
         self.bg_rect.size = self.size

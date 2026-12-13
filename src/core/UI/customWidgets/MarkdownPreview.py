@@ -2,7 +2,7 @@ from kivy.uix.recycleview import RecycleView
 from kivy.uix.recycleboxlayout import RecycleBoxLayout
 from kivy.clock import Clock
 from kivy.graphics import Color, Rectangle, RoundedRectangle
-from ...Utils.Colors import hexColor
+from kivy.utils import get_color_from_hex as hexColor
 from markdown_it import MarkdownIt
 from ...Utils.parsers.MDtoKivy import MDtoKivyRenderer
 from concurrent.futures import ThreadPoolExecutor

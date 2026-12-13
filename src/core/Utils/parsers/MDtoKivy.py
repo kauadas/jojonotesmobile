@@ -48,7 +48,6 @@ class MDtoKivyRenderer(RendererProtocol):
         for token in tokens:
             if token.type in self.HANDLERS:
                 self.HANDLERS[token.type](token, theme.get(token.tag, {}))
-                print(token.type)
 
             elif token.type == "fence":
                 self.parse_code(token, theme)
