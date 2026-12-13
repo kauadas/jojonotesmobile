@@ -184,10 +184,10 @@ class MarkdownEditor(BoxLayout):
         end = self.textEditor.selection_to
 
         selection = self.textEditor.saved_selection
-        self.textEditor.select_text(selection[1], selection[0])
+        min_x = min(selection[1], selection[0])
+        max_x = max(selection[1], selection[0])
+        self.textEditor.select_text(min_x, max_x)
         select_text = self.textEditor.selection_text 
-
-
 
         select = select_text if select_text else placeholder
         suffix = suffix if suffix is not None else prefix
