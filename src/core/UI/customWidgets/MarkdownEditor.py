@@ -106,7 +106,7 @@ class ActionButtons(BoxLayout):
                                 on_release = on_release, font_size=fs)
             self.add_widget(btn)
 
-        addButton("save", lambda *args: self.editor.document.save(self.editor.actualPath))
+        addButton("save", lambda *args: self.editor.save(self.editor.actualPath))
         addButton("Header", lambda *args: self.editor.wrap_selection("#", "text", ""))
         addButton("List", lambda *args: self.editor.wrap_selection("- ", "item", "\n"))
         addButton("Bold", lambda *args: self.editor.wrap_selection("**", "text"))
@@ -168,6 +168,11 @@ class MarkdownEditor(BoxLayout):
         else:
             pop = saveFile(self.document.save, [".md"], self.language)
             pop.FileChooser.path = self.actualPath
+
+        self.on_save()
+
+    def on_save(self):
+        pass
 
 
     def redirect(self, ref):

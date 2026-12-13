@@ -82,12 +82,7 @@ class MyApp(App):
 
     def on_stop(self):
         if self.main.profile:
-            last_file = self.main.EditorScreen.markdownEditor.actualPath
-            if last_file:
-                self.main.profile.last_file = last_file
-                
-            self.main.profile.save(get_last_state())
-            self.main.profile.save("")
+            self.main.save()
 
         return super().on_stop()
 

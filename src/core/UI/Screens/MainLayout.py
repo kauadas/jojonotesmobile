@@ -5,6 +5,7 @@ from kivy.utils import get_color_from_hex as hexColor
 from kivy.uix.screenmanager import ScreenManager
 from .MDEditor import MDEditor
 from .Files import Files
+from ...Utils.Paths import get_last_state
 from .ProfileCreator import ProfileCreator
 
 class ScreenButton(Button):
@@ -57,6 +58,7 @@ class MainLayout(BoxLayout):
 
         self.manager = ScreenManager()
         self.EditorScreen = MDEditor(language)
+        self.EditorScreen.markdownEditor.on_save = self.save
         self.FilesScreen = Files(language)
         self.profileCreator = ProfileCreator(language)
         self.manager.add_widget(self.FilesScreen)
@@ -108,3 +110,13 @@ class MainLayout(BoxLayout):
 
         self.profile = profile
         self.setScreen("Files")
+
+    def save(self):
+        print("ok")
+        if self.profile:
+            print("ok")
+            if self.EditorScreen.markdownEditor.actualPath:
+                self.profile.last_file = self.EditorScreen.markdownEditor.actualPath
+
+            self.profile.save("")
+            self.profile.save(get_last_state())
