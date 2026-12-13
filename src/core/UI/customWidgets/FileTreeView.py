@@ -8,7 +8,7 @@ from kivy.graphics import Color, Rectangle
 from kivy.utils import get_color_from_hex as hexColor
 from kivy.metrics import dp
 from .customButton import customButton
-from .Dialogs import chooseDir, newNote
+from .Dialogs import MakeDir, newNote
 from ...Utils.FileSystemModel import FileSystemModel
 from ...Utils.constants import ASSET_ATLAS
 from ...Utils.FileSystem import get_unique_name, newFile
@@ -149,8 +149,6 @@ class toolBar(BoxLayout):
         self.add_widget(self.newfile)
         self.remove = customButton(text=language.get("remove", "TreeFileView", "remove"), font_size=fs)
         self.add_widget(self.remove)
-        self.change_dir = customButton(text=language.get("ChangeProfile", "Configs", "change Profile"), font_size=fs)
-        self.add_widget(self.change_dir)
 
 class FileTreeView(BoxLayout):
     def __init__(self, path, language: Language, **kwargs):
@@ -164,8 +162,8 @@ class FileTreeView(BoxLayout):
         self.add_widget(self.FileRecycle)
         self.toolBar.up.on_release = lambda *args: self.FileRecycle.up()
         self.toolBar.newfile.on_release = self.newFile
+        self.toolBar.mkdir.on_release = self.MKDIR
         self.toolBar.remove.on_release = self.removeFile
-        self.toolBar.change_dir.on_release = self.changeDir
 
         with self.canvas.before:
                 Color(*hexColor("#21222c"))
@@ -197,9 +195,9 @@ class FileTreeView(BoxLayout):
 
             self.FileRecycle.reloadPath()
 
-    def changeDir(self, *args):
-         chooseDir(self.setRoot)
-    
+    def MKDIR(self, *args):
+        MakeDir(self.FileRecycle.actualPath,self.language, lambda *args: self.FileRecycle.reloadPath())
+
     def setRoot(self, path):
          self.FileRecycle.loadPath(path)
          self.FileRecycle.RootPath = path

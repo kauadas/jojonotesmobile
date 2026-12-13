@@ -3,7 +3,7 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
 from kivy.utils import get_color_from_hex as hexColor
 from ..customWidgets.customButton import customButton as Button
-from ..customWidgets.Dialogs import chooseDir, chooseFile, Warning
+from ..customWidgets.Dialogs import chooseDir, Warning
 from kivy.uix.textinput import TextInput
 from .LanguageSelector import LanguageSelector
 from ...Utils.Paths import get_last_state
@@ -16,6 +16,7 @@ class ProfileCreator(Screen):
         layout = BoxLayout(orientation="vertical", size_hint_y=None, spacing=5)
         layout.padding = [20,200]
         self.name = "ProfileCreator"
+        self.actual_language = language
         layout.bind(minimum_height=layout.setter("height"))
         self.callback = callback
         self.rootPath = ""
@@ -53,7 +54,7 @@ class ProfileCreator(Screen):
         self.add_widget(layout)
 
     def start_get_root(self, *args):
-        chooseDir(self.select_root)
+        chooseDir(self.select_root, self.actual_language)
 
     def start_get_language(self, *args):
         LanguageSelector(self.select_language)

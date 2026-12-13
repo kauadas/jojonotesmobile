@@ -5,8 +5,10 @@ from kivy.utils import get_color_from_hex as hexColor
 from kivy.uix.screenmanager import ScreenManager
 from .MDEditor import MDEditor
 from .Files import Files
-from ...Utils.Paths import get_last_state
 from .ProfileCreator import ProfileCreator
+from .Configs import Config
+from ...Utils.Paths import get_last_state
+
 
 class ScreenButton(Button):
     def __init__(self, **kwargs):
@@ -61,9 +63,11 @@ class MainLayout(BoxLayout):
         self.EditorScreen.markdownEditor.on_save = self.save
         self.FilesScreen = Files(language)
         self.profileCreator = ProfileCreator(language)
+        self.ConfigScreen = Config(language)
         self.manager.add_widget(self.FilesScreen)
         self.manager.add_widget(self.EditorScreen)
         self.manager.add_widget(self.profileCreator)
+        self.manager.add_widget(self.ConfigScreen)
 
         self.bar = ScreenBar()
 
@@ -74,6 +78,7 @@ class MainLayout(BoxLayout):
 
         self.bar.addButton("Files", lambda : self.setScreen("Files"))
         self.bar.addButton("Editor", lambda : self.setScreen("MDEditor"))
+        self.bar.addButton("Configs", lambda : self.setScreen("Configs"))
 
         self.bar.buttons[0].on_release()
 
@@ -103,6 +108,9 @@ class MainLayout(BoxLayout):
         self.setScreen("MDEditor")
 
     def loadProfile(self, profile):
+        if self.profile:
+            self.profile.save("")
+
         self.FilesScreen.FileView.setRoot(profile.root)
 
         if profile.last_file:

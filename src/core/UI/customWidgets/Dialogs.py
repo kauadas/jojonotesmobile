@@ -6,19 +6,20 @@ from kivy.uix.textinput import TextInput
 from kivy.uix.popup import Popup
 import os
 from ...Utils.FileSystem import newFile, get_unique_name
+from ...Utils.i18n import Language
 from ...Utils.Paths import get_home
 
 HOME = get_home()
 class chooseFile(Popup):
-    def __init__(self, callback, filters, language, **kwargs):
+    def __init__(self, callback, filters, language: Language, **kwargs):
         super().__init__(**kwargs)
-        self.title = "choose a file"
+        self.title = language.get("file_name", "TreeFileView", "file name")
         layout = BoxLayout(orientation="vertical")
         self.FileChooser = FileChooserListView(filters=filters, path=HOME)
         btn_layout = BoxLayout(orientation="horizontal", size_hint=(1, 0.05))
-        select_btn = Button(text="Select", on_release=lambda *args: self.on_select(callback))
+        ok_btn = Button(text="Ok", on_release=lambda *args: self.on_select(callback))
         cancel_btn = Button(text="Cancel", on_release=self.dismiss)
-        btn_layout.add_widget(select_btn)
+        btn_layout.add_widget(ok_btn)
         btn_layout.add_widget(cancel_btn)
 
         layout.add_widget(self.FileChooser)
@@ -33,18 +34,18 @@ class chooseFile(Popup):
 
 
 class newNote(Popup):
-    def __init__(self, callback, filters, language, **kwargs):
+    def __init__(self, callback, filters, language: Language, **kwargs):
         super().__init__(**kwargs)
-        self.title = "choose a file"
+        self.title = language.get("newFile", "TreeFileView", "new file")
         layout = BoxLayout(orientation="vertical")
         self.FileChooser = FileChooserListView(filters=filters, dirselect=True, path=HOME)
         btn_layout = BoxLayout(orientation="horizontal", size_hint=(1, 0.05))
 
-        self.file_name = TextInput(text="new note.md", size_hint_x=2/4)
-        select_btn = Button(text="Select", on_release=lambda *args: self.on_select(callback),size_hint_x=1/4)
+        self.file_name = TextInput(text=language.get("newNote", default="new note"), size_hint_x=2/4)
+        ok_btn = Button(text="Ok", on_release=lambda *args: self.on_select(callback),size_hint_x=1/4)
         cancel_btn = Button(text="Cancel", on_release=self.dismiss, size_hint_x=1/4)
         btn_layout.add_widget(self.file_name)
-        btn_layout.add_widget(select_btn)
+        btn_layout.add_widget(ok_btn)
         btn_layout.add_widget(cancel_btn)
 
         layout.add_widget(self.FileChooser)
@@ -53,7 +54,7 @@ class newNote(Popup):
         self.open()
 
     def on_select(self, callback):
-        file_name = self.file_name.text or "new note.md"
+        file_name = self.file_name.text or "new note"
         select = self.FileChooser.selection[0] if self.FileChooser.selection else self.FileChooser.path
         if os.path.isdir(select):
             name, ext = os.path.splitext(file_name)
@@ -67,9 +68,9 @@ class newNote(Popup):
             self.dismiss()
 
 class saveFile(Popup):
-    def __init__(self, callback, filters, language, **kwargs):
+    def __init__(self, callback, filters, language: Language, **kwargs):
         super().__init__(**kwargs)
-        self.title = "choose a file"
+        self.title = language.get("save", default="save")
         layout = BoxLayout(orientation="vertical")
         self.FileChooser = FileChooserListView(filters=filters, dirselect=True, path=HOME)
         self.FileChooser.bind(selection=self.update_file_name)
@@ -77,10 +78,10 @@ class saveFile(Popup):
         btn_layout = BoxLayout(orientation="horizontal", size_hint=(1, 0.05))
 
         self.file_name = TextInput(text="new note.md", size_hint_x=2/4)
-        select_btn = Button(text="Select", on_release=lambda *args: self.on_select(callback),size_hint_x=1/4)
+        ok_btn = Button(text="Ok", on_release=lambda *args: self.on_select(callback),size_hint_x=1/4)
         cancel_btn = Button(text="Cancel", on_release=self.dismiss, size_hint_x=1/4)
         btn_layout.add_widget(self.file_name)
-        btn_layout.add_widget(select_btn)
+        btn_layout.add_widget(ok_btn)
         btn_layout.add_widget(cancel_btn)
 
         layout.add_widget(self.FileChooser)
@@ -113,16 +114,18 @@ class saveFile(Popup):
             self.dismiss()
 
 class chooseDir(Popup):
-    def __init__(self, callback, **kwargs):
+    def __init__(self, callback, language: Language, **kwargs):
         super().__init__(**kwargs)
-        self.title = "choose a dir"
+        self.language = language
+
+        self.title = language.get("select_path", default="select a path")
         layout = BoxLayout(orientation="vertical")
         self.FileChooser = FileChooserListView(filters="", dirselect=True, path=HOME)
         btn_layout = BoxLayout(orientation="horizontal", size_hint=(1, 0.05), spacing=10)
-        select_btn = Button(text="Select", on_release=lambda *args: self.on_select(callback))
-        create_btn = Button(text="New dir", on_release=lambda *args: self.on_create())
-        cancel_btn = Button(text="Cancel", on_release=self.dismiss)
-        btn_layout.add_widget(select_btn)
+        ok_btn = Button(text="Ok", on_release=lambda *args: self.on_select(callback))
+        create_btn = Button(text=language.get("create", default="create"), on_release=lambda *args: self.on_create())
+        cancel_btn = Button(text=language.get("cancel", default="cancel"), on_release=self.dismiss)
+        btn_layout.add_widget(ok_btn)
         btn_layout.add_widget(create_btn)
         btn_layout.add_widget(cancel_btn)
 
@@ -138,7 +141,7 @@ class chooseDir(Popup):
 
     def on_create(self):
         path = self.FileChooser.selection[0] if self.FileChooser.selection else self.FileChooser.path
-        MakeDir(path, self.on_mkdir)
+        MakeDir(path,self.language, self.on_mkdir)
 
     def on_mkdir(self, path):
         self.FileChooser.path = path
@@ -168,15 +171,15 @@ class Warning(Popup):
 
 
 class MakeDir(Popup):
-    def __init__(self, path,callback=None, **kwargs):
+    def __init__(self, path,language: Language,callback=None, **kwargs):
         super().__init__(**kwargs)
         layout = BoxLayout(orientation="vertical", padding=[20,200])
         self.path = path
-        self.name = TextInput(text="new dir", size_hint_y=None, height=60)
+        self.name = TextInput(text=language.get("mkdir", "TreeFileView", default="new dir"), size_hint_y=None, height=60)
 
         btn_layout = BoxLayout(orientation="horizontal", padding=[20,20], spacing=20)
-        create_btn = Button(text="create", on_release=lambda *args: self.create(callback))
-        cancel_btn = Button(text="Cancel", on_release=lambda *args: self.dismiss())
+        create_btn = Button(text=language.get("create", default="create"), on_release=lambda *args: self.create(callback))
+        cancel_btn = Button(text=language.get("cancel", default="cancel"), on_release=lambda *args: self.dismiss())
         btn_layout.add_widget(create_btn)
         btn_layout.add_widget(cancel_btn)
 
@@ -189,5 +192,6 @@ class MakeDir(Popup):
     def create(self, callback):
         dir_name = get_unique_name(self.path, self.name.text)
         os.mkdir(dir_name)
-        callback(dir_name)
+        if callback:
+            callback(dir_name)
         self.dismiss()
