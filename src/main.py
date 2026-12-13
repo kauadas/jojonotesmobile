@@ -43,19 +43,19 @@ if platform == "android":
             importlib.invalidate_caches()
 
     from kivy.core.window import Window
-    Window.softinput_mode = "scale"
+    Window.softinput_mode = 'below_target'
 
 else:
     from kivy.core.window import Window
     Window.size = (384,726)
 
 from kivy.app import App
-from kivy.clock import Clock
+
 from core.UI.Screens.MainLayout import MainLayout
-from core.UI.Screens.ProfileCreator import ProfileCreator
 from core.Utils.i18n import Language
 from core.Utils.Paths import get_executable_path, get_last_state
 from core.Utils.DataClasses import Profile
+
 class MyApp(App):
     def build(self):
         EXECUTABLE_PATH = "src/" if get_executable_path() == "." else get_executable_path()

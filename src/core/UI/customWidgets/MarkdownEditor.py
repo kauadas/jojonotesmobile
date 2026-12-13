@@ -2,12 +2,13 @@ from kivy.uix.codeinput import CodeInput
 from kivy.uix.boxlayout import BoxLayout
 from kivy.graphics import Color, RoundedRectangle
 from kivy.uix.tabbedpanel import TabbedPanel, TabbedPanelItem
+from kivy.uix.widget import Widget
 from kivy.clock import Clock
 
 import re
 from urllib.parse import urlparse, unquote
-
 from .MarkdownPreview import MarkdownPreview
+from .keyboardSpacer import KeyboardSpacer
 from kivy.utils import get_color_from_hex as hexColor
 from kivy.metrics import dp
 from ...Utils.FileSystem import read_file, write_file
@@ -143,6 +144,7 @@ class MarkdownEditor(BoxLayout):
 
         self.add_widget(self.tabs)
         self.add_widget(btn_layout)
+        self.add_widget(KeyboardSpacer())
 
     def schedule_render(self):
         if self.await_sync: return
