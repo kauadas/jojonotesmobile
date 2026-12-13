@@ -8,8 +8,12 @@ from .Files import Files
 from .ProfileCreator import ProfileCreator
 from .Configs import Config
 from ...Utils.Paths import get_last_state
+<<<<<<< HEAD
 
+=======
+>>>>>>> 13447ff (Bump version to 0.1.6 in buildozer.spec; add new profile functionality in Config screen and adjust MainLayout behavior)
 
+bar_size = 0.05
 class ScreenButton(Button):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -35,7 +39,7 @@ class ScreenBar(BoxLayout):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.orientation = "horizontal"
-        self.size_hint = (1, 0.05)
+        self.size_hint = (1, bar_size)
         self.buttons = []
 
     def addButton(self, text, function):
@@ -102,6 +106,14 @@ class MainLayout(BoxLayout):
 
     def setScreen(self, name):
         self.manager.current = name
+        if name == self.profileCreator.name:
+            self.bar.opacity = 0
+            self.bar.size_hint_y = None
+            self.bar.height = 0
+
+        else:
+            self.bar.opacity = 1
+            self.bar.size_hint_y = bar_size
 
     def clickFile(self, path):
         self.EditorScreen.markdownEditor.document.load(path)
