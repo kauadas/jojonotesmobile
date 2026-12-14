@@ -62,19 +62,22 @@ from core.Utils.DataClasses import Profile
 import matplotlib.pyplot as plt
 import matplotlib.font_manager as fm
 
-EXECUTABLE_PATH = "src/" if get_executable_path() == "." else get_executable_path()
-font_path = EXECUTABLE_PATH+"assets/fonts/DejaVuSansMono.ttf"
 
-fm.fontManager.addfont(font_path)
 
-font_name = fm.FontProperties(fname=font_path).get_name()
-
-plt.rcParams["font.family"] = font_name
 
 class MyApp(App):
     def build(self):
+        EXECUTABLE_PATH = "src/" if get_executable_path() == "." else get_executable_path()
         LAST_STATE = get_last_state()
         print(EXECUTABLE_PATH, LAST_STATE)
+
+        font_path = EXECUTABLE_PATH+"assets/fonts/DejaVuSansMono.ttf"
+
+        fm.fontManager.addfont(font_path)
+
+        font_name = fm.FontProperties(fname=font_path).get_name()
+
+        plt.rcParams["font.family"] = font_name
 
         if os.path.exists(LAST_STATE):
             profile = Profile.load(LAST_STATE)
