@@ -4,12 +4,12 @@ title = Jojo Notes
 package.name = jojonotes
 package.domain = org.jojonotes
 
-version = 0.1.6
+version = 0.2.0
 
 source.dir = .
-source.include_exts = py,png,jpg,kv,atlas,md,json
+source.include_exts = py,png,jpg,kv,atlas,md,json,ttf
 
-requirements = python3, kivy, pyjnius, markdown-it-py[linkify], mdit-py-plugins, pygments
+requirements = python3, kivy, pyjnius, markdown-it-py[linkify], mdit-py-plugins, pygments, matplotlib, pylatexenc
 
 orientation = portrait
 

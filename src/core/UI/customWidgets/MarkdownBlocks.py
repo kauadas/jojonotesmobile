@@ -1,5 +1,6 @@
 from kivy.uix.recycleview.views import RecycleDataViewBehavior
 from kivy.uix.label import Label
+from kivy.core.image import Image as CoreImage
 from kivy.uix.image import Image
 from kivy.uix.checkbox import CheckBox
 from kivy.uix.boxlayout import BoxLayout
@@ -8,7 +9,7 @@ from kivy.utils import get_color_from_hex as hexColor
 from kivy.metrics import dp
 from kivy.graphics import Color, Rectangle
 
-from ...Utils.Dynamics import responsive_font
+from ...Utils.parsers.MathtoBuffer import LatexBuffer
 
 class DynamicLabel(Label):
     def __init__(self, **kwargs):
@@ -104,10 +105,13 @@ class List(Label):
 
         i = 0
         for item in items:
-            if item["checkbox"]:#808080
+            if item["index"] > 0 and item["level"] == 0:
+                text += "\n"
+
+            text += "       "*item["level"]
+            if item["checkbox"]:
                 checkBox = "[color=#008000][X][/color]" if item["checked"] else "[color=#808080][ ][/color]"
-                text += f"{checkBox} {item["text"]}\n"
-                i += 1
+                text += f"• {checkBox} {item["text"]}\n"
 
             else:
                 text += f'{item["index"] + 1}. {item["text"]}' if ordered else f'• {item["text"]}'
@@ -218,6 +222,44 @@ class IMG(Image):
         super().__init__(**kwargs)
         self.bind(texture_size=lambda i, value: setattr(self, "size", value))
 
+
+class MATH(Image):
+    buffers = {}
+    def __init__(self, lines, **kwargs):
+        super().__init__(**kwargs)
+        key = "".join(lines)
+        if key in self.buffers:
+            key = "".join(lines)
+            buffer = self.buffers[key]
+        else:
+            buffer = LatexBuffer(lines)
+            
+            self.buffers[key] = buffer
+
+        buffer.seek(0)
+        texture = CoreImage(buffer, ext="png")
+        self.texture = texture.texture
+
+        self.size_hint = (1, None)
+        self.allow_stretch = True
+        self.keep_ratio = True
+
+        self.bind(
+            width=self.update_height,
+            texture_size=self.update_height
+        )
+
+    def update_height(self, *_):
+        if not self.texture or self.width <= 0:
+            return
+
+        tex_w, tex_h = self.texture.size
+
+        if tex_w <= 0:
+            return
+
+        self.height = self.width * (tex_h / tex_w)
+
 class Block(RecycleDataViewBehavior, BoxLayout):
     TAGS = {
             "heading": Heading,
@@ -225,7 +267,9 @@ class Block(RecycleDataViewBehavior, BoxLayout):
             "list": List,
             "code": Code,
             "image": IMG,
-            "table": Table
+            "table": Table,
+            "math": MATH
+
         }
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -245,6 +289,9 @@ class Block(RecycleDataViewBehavior, BoxLayout):
             self.add_widget(child)
 
             child.bind(height=self.update_child_height)
+
+        else:
+            print(kind)
 
 
         return result

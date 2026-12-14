@@ -8,6 +8,7 @@ import logging
 
 
 class MDtoKivyRenderer(RendererProtocol):
+    __output__ = "kivy"
     INLINE_TAGS = {
         "strong": ["[b]", "[/b]"],
         "em": ["[i]", "[/i]"],
@@ -20,6 +21,7 @@ class MDtoKivyRenderer(RendererProtocol):
         self.paragraph = ParagraphHandler(self)
         self.list = ListHandler(self)
         self.table = TableHandler(self)
+        self.math = MathBlock(self)
         self.HANDLERS = {
             "heading_open": self.heading.open,
             "heading_close": self.heading.close,
@@ -35,7 +37,8 @@ class MDtoKivyRenderer(RendererProtocol):
             "tr_close": self.table.close_row,
             "th_close": self.table.close_header_cel,
             "td_close": self.table.close_body_cel,
-            "table_close": self.table.close
+            "table_close": self.table.close,
+            "math_block": self.math.open
         }
 
         self.result = []
@@ -76,6 +79,9 @@ class MDtoKivyRenderer(RendererProtocol):
             elif child.type == "code_inline":
                 result += f"{self.INLINE_TAGS["code_inline"][0]}{child.content}{self.INLINE_TAGS["code_inline"][1]}"
 
+            elif child.type == "math_inline":
+                result += f'[font=assets/fonts/DejaVuSansMono][color=#8be9fd]{latex_inline(child.content)}[/color][/font]'
+
             elif child.type == "link_open":
                 result += f"[color=#BD93F9][ref={child.attrGet("href")}]"
 
@@ -93,6 +99,8 @@ class MDtoKivyRenderer(RendererProtocol):
             elif child.tag in self.INLINE_TAGS:
                 index = 0 if child.nesting == 1 else 1
                 result += self.INLINE_TAGS[child.tag][index]
+
+        
 
         return result
 

@@ -1,9 +1,10 @@
 from kivy.uix.recycleview import RecycleView
 from kivy.uix.recycleboxlayout import RecycleBoxLayout
 from kivy.clock import Clock
-from kivy.graphics import Color, Rectangle, RoundedRectangle
+from kivy.graphics import Color, Rectangle
 from kivy.utils import get_color_from_hex as hexColor
 from markdown_it import MarkdownIt
+from mdit_py_plugins.dollarmath import dollarmath_plugin
 from ...Utils.parsers.MDtoKivy import MDtoKivyRenderer
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
@@ -12,6 +13,7 @@ from .MarkdownBlocks import Block
 
 executor = ThreadPoolExecutor(max_workers=1)
 Converter = MarkdownIt("gfm-like2", renderer_cls=MDtoKivyRenderer)
+Converter.use(dollarmath_plugin)
 original_validate = Converter.validateLink
 
 def validate_link(url):
