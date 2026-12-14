@@ -71,7 +71,7 @@ class MyApp(App):
         LAST_STATE = get_last_state()
         print(EXECUTABLE_PATH, LAST_STATE)
 
-        font_path = EXECUTABLE_PATH+"assets/fonts/DejaVuSansMono.ttf"
+        font_path = os.path.join(EXECUTABLE_PATH,"assets/fonts/DejaVuSansMono.ttf")
 
         fm.fontManager.addfont(font_path)
 
