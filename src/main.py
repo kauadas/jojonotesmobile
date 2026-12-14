@@ -71,7 +71,8 @@ class MyApp(App):
         LAST_STATE = get_last_state()
         print(EXECUTABLE_PATH, LAST_STATE)
 
-        font_path = os.path.join(EXECUTABLE_PATH,"assets/fonts/DejaVuSansMono.ttf")
+        # para acessar data interna do apk: App.get_running_app().directory
+        font_path = os.path.join(App.get_running_app().directory, "assets/fonts/DejaVuSansMono.ttf")
 
         fm.fontManager.addfont(font_path)
 
