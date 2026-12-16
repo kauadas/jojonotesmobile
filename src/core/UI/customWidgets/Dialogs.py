@@ -150,9 +150,12 @@ class chooseDir(Popup):
 class Warning(Popup):
     def __init__(self, text, callback = None, **kwargs):
         super().__init__(**kwargs)
-        self.size_hint = (0.4,0.4)
-        layout = BoxLayout(orientation="vertical", spacing=10, text_size=(None,None))
-        label = Label(text=text)
+        self.size_hint = (1,0.4)
+        layout = BoxLayout(orientation="vertical", spacing=10)
+        label = Label(text=text, font_size=15)
+        label.valign = "center"
+        label.halign = "center"
+        label.bind(width=self.update_text_size)
         self.callback = callback
 
         btn_layout = BoxLayout(orientation="horizontal", spacing=10, padding=[20,20])
@@ -164,6 +167,10 @@ class Warning(Popup):
         layout.add_widget(label)
         layout.add_widget(btn_layout)
         self.add_widget(layout)
+
+    def update_text_size(self, instance, width):
+        if width > 0:
+            self.text_size = (width, None)
 
     def on_btn(self, code):
         if self.callback:
