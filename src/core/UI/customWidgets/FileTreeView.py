@@ -8,7 +8,7 @@ from kivy.graphics import Color, Rectangle
 from kivy.utils import get_color_from_hex as hexColor
 from kivy.metrics import dp
 from .customButton import customButton
-from .Dialogs import MakeDir, newNote
+from .Dialogs import MakeDir, newNote, PlusEdit
 from ...Utils.FileSystemModel import FileSystemModel
 from ...Utils.constants import ASSET_ATLAS
 from ...Utils.FileSystem import get_unique_name, newFile
@@ -16,7 +16,7 @@ from ...Utils.i18n import Language
 
 import os
 import shutil
-
+from time import time
 
 class FileTreeItem(RecycleDataViewBehavior, BoxLayout):
     def __init__(self, **kwargs) -> None:
@@ -24,13 +24,16 @@ class FileTreeItem(RecycleDataViewBehavior, BoxLayout):
         self.size_hint = (1, None)
         self.orientation = "horizontal"
 
+        self.select = False
+        self.last_click = 0
+        self.path = ""
+        self.rv = None
+
         self.image = Image(size_hint=(0.5,1))
         self.label = Label(markup=True)
         self.add_widget(self.image)
         self.add_widget(self.label)
-        self.select = False
-        self.path = ""
-        self.rv = None
+        
         with self.canvas.before:
             self.bg_color = Color(*hexColor("#3b3f65"))
             self.bg_rect = Rectangle(
@@ -59,14 +62,16 @@ class FileTreeItem(RecycleDataViewBehavior, BoxLayout):
           if self.collide_point(*touch.pos):
                 if self.onSelect():
                      return
-                
-                if os.path.isdir(self.path):
-                      self.rv.loadPath(self.path)
 
-                else:
-                     self.rv.clickFile(self.path)
+                actual_time = time()
+                if actual_time - self.last_click < 1:
+                    if os.path.isdir(self.path):
+                        self.rv.loadPath(self.path)
 
-                
+                    else:
+                        self.rv.clickFile(self.path)
+
+                self.last_click = actual_time
                 return True
 
           return super().on_touch_down(touch)
@@ -149,6 +154,8 @@ class toolBar(BoxLayout):
         self.add_widget(self.newfile)
         self.remove = customButton(text=language.get("remove", "TreeFileView", "remove"), font_size=fs)
         self.add_widget(self.remove)
+        self.plus = customButton(text="+")
+        self.add_widget(self.plus)
 
 class FileTreeView(BoxLayout):
     def __init__(self, path, language: Language, **kwargs):
@@ -164,6 +171,7 @@ class FileTreeView(BoxLayout):
         self.toolBar.newfile.on_release = self.newFile
         self.toolBar.mkdir.on_release = self.MKDIR
         self.toolBar.remove.on_release = self.removeFile
+        self.toolBar.plus.on_release = self.openPlusEdit
 
         with self.canvas.before:
                 Color(*hexColor("#21222c"))
@@ -201,3 +209,9 @@ class FileTreeView(BoxLayout):
     def setRoot(self, path):
          self.FileRecycle.loadPath(path)
          self.FileRecycle.RootPath = path
+
+    def openPlusEdit(self, *args):
+         print("oxi")
+         if self.FileRecycle.select:
+            dialog = PlusEdit(self.FileRecycle.select.path, self.language, self.FileRecycle.reloadPath)
+            dialog.open()

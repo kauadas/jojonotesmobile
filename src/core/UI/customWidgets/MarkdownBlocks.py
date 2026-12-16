@@ -11,6 +11,8 @@ from kivy.graphics import Color, Rectangle
 
 from ...Utils.parsers.MathtoBuffer import LatexBuffer
 
+
+
 class DynamicLabel(Label):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -284,11 +286,14 @@ class Block(RecycleDataViewBehavior, BoxLayout):
         kind = data.get("kind")
 
         if kind in self.TAGS:
-            widget = self.TAGS[kind]
-            child = widget(**data.get("args", []))
-            self.add_widget(child)
+            try:
+                widget = self.TAGS[kind]
+                child = widget(**data.get("args", []))
+                self.add_widget(child)
 
-            child.bind(height=self.update_child_height)
+                child.bind(height=self.update_child_height)
+            except Exception as e:
+                print(kind, e)
 
         else:
             print(kind)

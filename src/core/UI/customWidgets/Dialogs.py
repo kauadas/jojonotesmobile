@@ -5,6 +5,7 @@ from kivy.uix.filechooser import FileChooserListView
 from kivy.uix.textinput import TextInput
 from kivy.uix.popup import Popup
 import os
+import shutil
 from ...Utils.FileSystem import newFile, get_unique_name
 from ...Utils.i18n import Language
 from ...Utils.Paths import get_home
@@ -150,7 +151,7 @@ class Warning(Popup):
     def __init__(self, text, callback = None, **kwargs):
         super().__init__(**kwargs)
         self.size_hint = (0.4,0.4)
-        layout = BoxLayout(orientation="vertical", spacing=10)
+        layout = BoxLayout(orientation="vertical", spacing=10, text_size=(None,None))
         label = Label(text=text)
         self.callback = callback
 
@@ -194,4 +195,100 @@ class MakeDir(Popup):
         os.mkdir(dir_name)
         if callback:
             callback(dir_name)
+        self.dismiss()
+
+class Rename(Popup):
+    def __init__(self, path,language: Language,callback=None, **kwargs):
+        super().__init__(**kwargs)
+        layout = BoxLayout(orientation="vertical", padding=[20,200])
+        self.path = path
+        self.name = TextInput(text=language.get("newNote", default="new note"), size_hint_y=None, height=60)
+
+        btn_layout = BoxLayout(orientation="horizontal", padding=[20,20], spacing=20)
+        ok_btn = Button(text=language.get("ok", default="ok"), on_release=lambda *args: self.ok(callback))
+        cancel_btn = Button(text=language.get("cancel", default="cancel"), on_release=lambda *args: self.dismiss())
+        btn_layout.add_widget(ok_btn)
+        btn_layout.add_widget(cancel_btn)
+
+        layout.add_widget(self.name)
+        layout.add_widget(btn_layout)
+
+        self.add_widget(layout)
+        self.open()
+
+    def ok(self, callback):
+        dirname, filename = os.path.split(self.path)
+        dir_name = get_unique_name(dirname, self.name.text)
+        if callback:
+            callback(dir_name)
+        self.dismiss()
+
+
+class PlusEdit(Popup):
+    def __init__(self, file, language: Language, callback=None):
+        super().__init__()
+        self.file = file
+        self.callback = callback
+        self.language = language
+        layout = BoxLayout(orientation="vertical", padding=[20,200], spacing=3)
+
+        copy = Button(text=language.get("duplicate", default="Duplicate"))
+        copy.on_release = self.duplicate
+        layout.add_widget(copy)
+
+        move = Button(text=language.get("move", default="move"))
+        move.on_release = self.start_move
+        layout.add_widget(move)
+
+        rename = Button(text=language.get("rename", default="rename"))
+        rename.on_release = self.start_rename
+        layout.add_widget(rename)
+
+        self.add_widget(layout)
+
+    def duplicate(self, *args):
+        dirpath, filename = os.path.split(self.file)
+        dist = get_unique_name(dirpath, filename)
+
+        if os.path.isfile(self.file):
+            shutil.copy2(self.file, dist)
+        else:
+            shutil.copytree(self.file, dist)
+
+        self.dismiss()
+
+        if self.callback:
+            self.callback()
+
+    def start_move(self, *args):
+        dirpath, filename = os.path.split(self.file)
+        chooser = chooseDir(self.moveTo, self.language)
+        chooser.FileChooser.path = dirpath
+
+    def moveTo(self, path):
+        dirpath, filename = os.path.split(self.file)
+        dist = get_unique_name(path, filename)
+        shutil.move(self.file, dist)
+
+        if self.callback:
+            self.callback()
+
+        self.dismiss()
+
+    def start_rename(self):
+        Rename(self.file, self.language, self.rename)
+
+    def rename(self, path):
+        if os.path.isfile(self.file):
+            _, ext_path = os.path.splitext(path)
+
+            if not ext_path:
+                _, ext = os.path.splitext(self.file)
+                path += ext
+
+        shutil.move(self.file, path)
+
+        if self.callback:
+            self.callback()
+
         self.dismiss()
