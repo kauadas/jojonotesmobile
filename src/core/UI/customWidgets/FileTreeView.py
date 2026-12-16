@@ -25,7 +25,7 @@ class FileTreeItem(RecycleDataViewBehavior, BoxLayout):
         self.orientation = "horizontal"
 
         self.select = False
-        self.last_click = 0
+        self.last_click = time()
         self.path = ""
         self.rv = None
 
@@ -59,22 +59,21 @@ class FileTreeItem(RecycleDataViewBehavior, BoxLayout):
         return result
 
     def on_touch_up(self, touch):
-          if self.collide_point(*touch.pos):
-                if self.onSelect():
-                     return
-
-                actual_time = time()
-                if actual_time - self.last_click < 1:
+        if self.collide_point(*touch.pos):
+            actual_time = time()
+            if not self.onSelect():
+                print(actual_time - self.last_click)
+                if actual_time - self.last_click < 0.3:
                     if os.path.isdir(self.path):
                         self.rv.loadPath(self.path)
 
                     else:
                         self.rv.clickFile(self.path)
 
-                self.last_click = actual_time
-                return True
+            self.last_click = actual_time
+            return True
 
-          return super().on_touch_down(touch)
+        return super().on_touch_down(touch)
 
     def onSelect(self):
         if self.rv.select != self:
