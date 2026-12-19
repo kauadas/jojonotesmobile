@@ -3,7 +3,7 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
 from kivy.utils import get_color_from_hex as hexColor
 from ..customWidgets.customButton import customButton as Button
-from ..customWidgets.Dialogs import chooseDir, Warning
+from ..customWidgets.Dialogs import chooseDir, Warning, chooseFile
 from kivy.uix.textinput import TextInput
 from .LanguageSelector import LanguageSelector
 from ...Utils.Paths import get_last_state
@@ -42,6 +42,9 @@ class ProfileCreator(Screen):
         language_layout.add_widget(language_label)
         language_layout.add_widget(self.language_input)
 
+        self.load = Button(normal=(0,0.7,0.3,1),text=language.get("select_profile", default="select a profile.json"),size_hint_y=None, height=60)
+        self.load.on_release = lambda : self.on_load(self.language)
+
         self.ok = Button(normal=(0,0.7,0.3,1),text="OK",size_hint_y=None, height=60)
         self.ok.on_release = lambda : self.on_ok()
 
@@ -49,6 +52,7 @@ class ProfileCreator(Screen):
         layout.add_widget(root_layout)
         layout.add_widget(language_layout)
 
+        layout.add_widget(self.load)
         layout.add_widget(self.ok)
 
         self.add_widget(layout)
@@ -68,6 +72,15 @@ class ProfileCreator(Screen):
         self.language_input.text = language.split("/")[-1]
         print(language)
         Warning("alterações de linguagem só serão \n aplicadas de fato, \n após reiniciar o aplicativo.").open()
+
+    def on_load(self, language):
+        chooseFile(self.loadProfile, ["*profile.json"], self.actual_language)
+
+    def loadProfile(self, path):
+        profile = Profile.load(path)
+
+        if self.callback:
+            self.callback(profile)
 
     def on_ok(self):
         if not (self.name_input.text and self.rootPath and self.language):

@@ -112,6 +112,7 @@ class ActionButtons(BoxLayout):
         addButton("Bold", lambda *args: self.editor.wrap_selection("**", "text"))
         addButton("Italic", lambda *args: self.editor.wrap_selection("*", "text"))
         addButton("Code", lambda *args: self.editor.wrap_selection("```", "code"))
+        addButton("Math", lambda *args: self.editor.wrap_selection("$", "x^2"))
 
 class MarkdownEditor(BoxLayout):
     def __init__(self, language: Language, **kwargs):
