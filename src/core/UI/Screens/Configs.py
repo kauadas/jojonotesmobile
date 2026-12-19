@@ -7,6 +7,7 @@ from kivy.utils import get_color_from_hex as hexColor
 from ..customWidgets.customButton import customButton as Button
 from .LanguageSelector import LanguageSelector
 from ..customWidgets.Dialogs import chooseDir, chooseFile
+from ..customWidgets.SyncDialog import SyncOptions
 from ...Utils.DataClasses import Profile
 class Config(Screen):
     def __init__(self, language, **kw):
@@ -69,11 +70,17 @@ class Config(Screen):
         language_layout.add_widget(language_label)
         language_layout.add_widget(self.language_input)
 
+        sync_layout = BoxLayout(orientation="horizontal", size_hint_y=None, height=60)
+        self.sync_input = Button(normal=hexColor("#bd93f9"), down=hexColor("#855bc0"), text=language.get("sync", default="Sync Files"))
+        self.sync_input.on_release = self.start_sync
+        sync_layout.add_widget(self.sync_input)
+
         self.container.add_widget(name_layout)
         self.container.add_widget(self.changeProfile)
         self.container.add_widget(self.NewProfile)
         self.container.add_widget(root_layout)
         self.container.add_widget(language_layout)
+        self.container.add_widget(sync_layout)
         
 
         self.save = Button(text=language.get("save", default="save"), normal=(0,0.7,0.3,1), size_hint_y=0.1)
@@ -93,6 +100,9 @@ class Config(Screen):
                 
         profile = Profile(self.name_input.text, "", self.rootPath, self.language)
         self.parent.parent.loadProfile(profile)
+
+    def start_sync(self, *args):
+         SyncOptions(self.actual_language, self.parent.parent.profile).open()
 
     def start_get_root(self, *args):
         f = chooseDir(self.select_root, self.actual_language)
