@@ -44,21 +44,6 @@ def recv_exactly(sock, size):
 
     return data
 
-def createPath(path):
-    while True:
-        last = path
-        path, _ = os.path.split(path)
-        print(path)
-
-        if path == last:
-            break
-        
-        if os.path.isdir(path) or os.path.isfile(path):
-            continue
-
-        else:
-            os.mkdir(path)
-
 class Server:
     def __init__(self, ip, port):
         self.sock = socket.socket()
