@@ -30,6 +30,20 @@ def genPort():
     server.close()
     return port
 
+
+def recv_exactly(sock, size):
+    data = b""
+
+    while len(data) < size:
+        chunk = sock.recv(size - len(data))
+
+        if not chunk:
+            raise ConnectionError("Conexão encerrada")
+
+        data += chunk
+
+    return data
+
 def createPath(path):
     while True:
         last = path
@@ -74,11 +88,12 @@ class Server:
             "from": from_,
             "path": meta_path,
             "filesize": file_size,
-            "mtime": last_m
+            "mtime": int(last_m)
         }
 
         print(metadata)
         metadata = json.dumps(metadata).encode("utf-8")
+        print(len(metadata))
         package_size = struct.pack("<I", len(metadata))
         
 
@@ -127,13 +142,19 @@ class Client:
         header_size = self.sock.recv(4)
 
         if not header_size:
+            print("c")
             return 0
         header_size = struct.unpack("<I", header_size)[0]
+        print(header_size)
 
-        metadata_bytes = self.sock.recv(header_size)
-        metadata = json.loads(metadata_bytes.decode("utf-8"))
+        metadata_bytes = recv_exactly(self.sock, header_size)
+        metadata = metadata_bytes.decode("utf-8")
+        print("meta",metadata)
+        print("meta")
+        metadata = json.loads(metadata)
 
         if metadata["from"] != of:
+            print("?")
             self.sock.sendall("sucess".encode("utf-8"))
             return 0
 
@@ -144,18 +165,15 @@ class Client:
         if os.path.exists(path_):
             path_last_m = Path(path_).stat().st_mtime
             if path_last_m >= last_m:
+                recv_exactly(self.sock, filesize)
                 return 1
 
-
-        left_data = filesize
-
-        dirs_, filename = os.path.split(path_)
-
-        createPath(path_)
+        Path(path_).parent.mkdir(parents=True, exist_ok=True)
         with open(path_, "wb") as f:
-            while left_data > 0:
-                f.write(self.sock.recv(CHUNK_SIZE))
-                left_data -= CHUNK_SIZE
+            while filesize > 0:
+                data = self.sock.recv(CHUNK_SIZE)
+                f.write(data)
+                filesize -= len(data)
 
         print(metadata["from"], metadata["path"])
         return 1
