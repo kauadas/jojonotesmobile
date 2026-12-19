@@ -117,7 +117,7 @@ class MainLayout(BoxLayout):
 
     def loadProfile(self, profile):
         if self.profile:
-            self.profile.save("")
+            self.save()
 
         self.FilesScreen.FileView.setRoot(profile.root)
 

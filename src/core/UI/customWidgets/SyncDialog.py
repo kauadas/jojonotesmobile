@@ -6,6 +6,7 @@ from kivy.uix.popup import Popup
 from kivy.uix.label import Label
 from kivy.uix.boxlayout import BoxLayout
 from .customButton import customButton as Button
+from .Dialogs import Warning
 from kivy.uix.textinput import TextInput
 
 
@@ -39,11 +40,16 @@ class SenderDialog(Popup):
         self.vlayout.add_widget(send)
 
     def send(self):
-        rootPath = self.profile.root
-        files = list_files(rootPath)
+        try:
+            rootPath = self.profile.root
+            files = list_files(rootPath)
 
-        sync.connect(port=self.port)
-        sync.send(self.profile.name, files, rootPath)
+            sync.connect(port=self.port)
+            sync.send(self.profile.name, files, rootPath)
+
+        except Exception as e:
+            Warning(str(e)).open()
+
         self.dismiss()
 
 
@@ -68,11 +74,16 @@ class ReceiveDialog(Popup):
         
 
     def receive(self):
-        rootPath = self.profile.root
-        ip = self.ip.text
-        port = int(self.port.text)
-        sync.connect(ip, port)
-        sync.recv(self.profile.name, rootPath)
+        try:
+            rootPath = self.profile.root
+            ip = self.ip.text
+            port = int(self.port.text)
+            sync.connect(ip, port)
+            sync.recv(self.profile.name, rootPath)
+            
+        except Exception as e:
+                    Warning(str(e)).open()
+
         self.dismiss()
 
 
