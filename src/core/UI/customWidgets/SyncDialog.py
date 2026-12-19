@@ -44,6 +44,7 @@ class SenderDialog(Popup):
 
         sync.connect(port=self.port)
         sync.send(self.profile.name, files, rootPath)
+        self.dismiss()
 
 
 class ReceiveDialog(Popup):
@@ -72,6 +73,7 @@ class ReceiveDialog(Popup):
         port = int(self.port.text)
         sync.connect(ip, port)
         sync.recv(self.profile.name, rootPath)
+        self.dismiss()
 
 
 class SyncOptions(Popup):
