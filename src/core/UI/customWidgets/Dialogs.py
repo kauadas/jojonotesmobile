@@ -251,6 +251,10 @@ class PlusEdit(Popup):
         rename.on_release = self.start_rename
         layout.add_widget(rename)
 
+        link = Button(text=language.get("Linkfile", "MDToolBar", default="link"))
+        link.on_release = self.on_link
+        layout.add_widget(link)
+
         self.add_widget(layout)
 
     def duplicate(self, *args):
@@ -299,3 +303,10 @@ class PlusEdit(Popup):
             self.callback()
 
         self.dismiss()
+
+    def on_link(self, *args):
+        self.link(self.file)
+        self.dismiss()
+
+    def link(self, file):
+        print(file)

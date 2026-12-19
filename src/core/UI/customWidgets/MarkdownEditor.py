@@ -180,6 +180,11 @@ class MarkdownEditor(BoxLayout):
 
     def redirect(self, ref):
         path = unquote(urlparse(ref).path)
+        root = self.parent.parent.parent.profile.root
+        path = path.strip("/")
+        print(root, path)
+        path = os.path.join(root, path)
+        print(path)
         self.document.load(path)
 
     def wrap_selection(self, prefix, placeholder: str, suffix = None):

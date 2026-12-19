@@ -15,8 +15,10 @@ from ...Utils.FileSystem import get_unique_name, newFile
 from ...Utils.i18n import Language
 
 import os
+from pathlib import Path
 import shutil
 from time import time
+
 
 class FileTreeItem(RecycleDataViewBehavior, BoxLayout):
     def __init__(self, **kwargs) -> None:
@@ -209,8 +211,14 @@ class FileTreeView(BoxLayout):
          self.FileRecycle.loadPath(path)
          self.FileRecycle.RootPath = path
 
+    def link_file(self, file):
+        file = os.path.relpath(file, self.FileRecycle.RootPath)
+        url = Path(file).as_posix()
+        self.parent.parent.parent.EditorScreen.markdownEditor.wrap_selection("[", "link", f"](<{url}>)")
+        self.parent.parent.parent.setScreen("MDEditor")
+
     def openPlusEdit(self, *args):
-         print("oxi")
          if self.FileRecycle.select:
             dialog = PlusEdit(self.FileRecycle.select.path, self.language, self.FileRecycle.reloadPath)
+            dialog.link = self.link_file
             dialog.open()
