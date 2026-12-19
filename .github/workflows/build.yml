@@ -127,30 +127,6 @@ jobs:
 
           PY
 
-      - name: Cache Buildozer
-        uses: actions/cache@v4
-        with:
-          path: /root/.buildozer
-          key: buildozer-${{ runner.os }}-${{ hashFiles('src/buildozer.spec') }}
-          restore-keys: |
-            buildozer-${{ runner.os }}-
-
-      - name: Cache Gradle
-        uses: actions/cache@v4
-        with:
-          path: /root/.gradle/caches
-          key: gradle-${{ runner.os }}-${{ hashFiles('src/buildozer.spec') }}
-          restore-keys: |
-            gradle-${{ runner.os }}-
-
-      - name: Cache arquivos de compilação
-        uses: actions/cache@v4
-        with:
-          path: src/.buildozer
-          key: p4a-${{ runner.os }}-${{ hashFiles('src/buildozer.spec') }}
-          restore-keys: |
-            p4a-${{ runner.os }}-
-
       - name: Gerar APK
         run: |
           yes | buildozer -v android debug
