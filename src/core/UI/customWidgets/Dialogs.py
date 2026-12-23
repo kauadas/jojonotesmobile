@@ -4,6 +4,7 @@ from kivy.uix.label import Label
 from kivy.uix.filechooser import FileChooserListView
 from kivy.uix.textinput import TextInput
 from kivy.uix.popup import Popup
+from kivy.utils import get_color_from_hex as hexColor
 import os
 import shutil
 from ...Utils.FileSystem import newFile, get_unique_name
@@ -15,6 +16,10 @@ class chooseFile(Popup):
     def __init__(self, callback, filters, language: Language, **kwargs):
         super().__init__(**kwargs)
         self.title = language.get("file_name", "TreeFileView", "file name")
+        self.background_color = hexColor("#21222c")
+        self.background = ""
+        self.separator_color = hexColor("#21222c")
+        self.size_hint = (0.9, 0.9)
         layout = BoxLayout(orientation="vertical")
         self.FileChooser = FileChooserListView(filters=filters, path=HOME)
         btn_layout = BoxLayout(orientation="horizontal", size_hint=(1, 0.05))
@@ -38,6 +43,10 @@ class newNote(Popup):
     def __init__(self, callback, filters, language: Language, **kwargs):
         super().__init__(**kwargs)
         self.title = language.get("newFile", "TreeFileView", "new file")
+        self.background_color = hexColor("#21222c")
+        self.background = ""
+        self.separator_color = hexColor("#21222c")
+        self.size_hint = (0.9, 0.9)
         layout = BoxLayout(orientation="vertical")
         self.FileChooser = FileChooserListView(filters=filters, dirselect=True, path=HOME)
         btn_layout = BoxLayout(orientation="horizontal", size_hint=(1, 0.05))
@@ -72,6 +81,10 @@ class saveFile(Popup):
     def __init__(self, callback, filters, language: Language, **kwargs):
         super().__init__(**kwargs)
         self.title = language.get("save", default="save")
+        self.background_color = hexColor("#21222c")
+        self.background = ""
+        self.separator_color = hexColor("#21222c")
+        self.size_hint = (0.9, 0.9)
         layout = BoxLayout(orientation="vertical")
         self.FileChooser = FileChooserListView(filters=filters, dirselect=True, path=HOME)
         self.FileChooser.bind(selection=self.update_file_name)
@@ -118,8 +131,11 @@ class chooseDir(Popup):
     def __init__(self, callback, language: Language, **kwargs):
         super().__init__(**kwargs)
         self.language = language
-
         self.title = language.get("select_path", default="select a path")
+        self.background_color = hexColor("#21222c")
+        self.background = ""
+        self.separator_color = hexColor("#21222c")
+        self.size_hint = (0.9, 0.9)
         layout = BoxLayout(orientation="vertical")
         self.FileChooser = FileChooserListView(filters="", dirselect=True, path=HOME)
         btn_layout = BoxLayout(orientation="horizontal", size_hint=(1, 0.05), spacing=10)
@@ -150,6 +166,9 @@ class chooseDir(Popup):
 class Warning(Popup):
     def __init__(self, text, callback = None, **kwargs):
         super().__init__(**kwargs)
+        self.background_color = hexColor("#21222c")
+        self.background = ""
+        self.separator_color = hexColor("#21222c")
         self.size_hint = (1,0.4)
         layout = BoxLayout(orientation="vertical", spacing=10)
         label = Label(text=text, font_size=15)
@@ -181,6 +200,10 @@ class Warning(Popup):
 class MakeDir(Popup):
     def __init__(self, path,language: Language,callback=None, **kwargs):
         super().__init__(**kwargs)
+        self.background_color = hexColor("#21222c")
+        self.background = ""
+        self.separator_color = hexColor("#21222c")
+        self.size_hint = (0.9, 0.9)
         layout = BoxLayout(orientation="vertical", padding=[20,200])
         self.path = path
         self.name = TextInput(text=language.get("mkdir", "TreeFileView", default="new dir"), size_hint_y=None, height=60)
@@ -207,6 +230,10 @@ class MakeDir(Popup):
 class Rename(Popup):
     def __init__(self, path,language: Language,callback=None, **kwargs):
         super().__init__(**kwargs)
+        self.background_color = hexColor("#21222c")
+        self.background = ""
+        self.separator_color = hexColor("#21222c")
+        self.size_hint = (0.9, 0.9)
         layout = BoxLayout(orientation="vertical", padding=[20,200])
         self.path = path
         self.name = TextInput(text=language.get("newNote", default="new note"), size_hint_y=None, height=60)
@@ -237,7 +264,12 @@ class PlusEdit(Popup):
         self.file = file
         self.callback = callback
         self.language = language
-        layout = BoxLayout(orientation="vertical", padding=[20,200], spacing=3)
+
+        self.background_color = hexColor("#21222c")
+        self.background = ""
+        self.separator_color = hexColor("#21222c")
+        self.size_hint = (0.9, 0.4)
+        layout = BoxLayout(orientation="vertical", padding=[0,50], spacing=3)
 
         copy = Button(text=language.get("duplicate", default="Duplicate"))
         copy.on_release = self.duplicate

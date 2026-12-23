@@ -2,6 +2,7 @@ from kivy.uix.recycleview import RecycleView
 from kivy.uix.recycleboxlayout import RecycleBoxLayout
 from kivy.uix.recycleview.views import RecycleDataViewBehavior
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.textinput import TextInput
 from kivy.uix.label import Label
 from kivy.uix.image import Image
 from kivy.graphics import Color, Rectangle
@@ -113,6 +114,7 @@ class FileTreeRecycle(RecycleView):
         self.fileSystem = FileSystemModel([".md"])
         self.RootPath = path
         self.actualPath = path
+        self.search = ""
         self.select = None
         
 
@@ -124,7 +126,7 @@ class FileTreeRecycle(RecycleView):
 
     def loadPath(self, path):
          self.actualPath = path
-         self.fileSystem.get(path)
+         self.fileSystem.get(path, self.search)
          self.data = self.fileSystem.data
 
     def clickFile(self, path):
@@ -166,6 +168,10 @@ class FileTreeView(BoxLayout):
 
         self.toolBar = toolBar(language)
         self.add_widget(self.toolBar)
+        self.search = TextInput(multiline=False, size_hint_y=0.05)
+        self.search.background_color = hexColor("#3b3f65")
+        self.search.on_text_validate = self.on_search
+        self.add_widget(self.search)
         self.FileRecycle = FileTreeRecycle(path)
         self.add_widget(self.FileRecycle)
         self.toolBar.up.on_release = lambda *args: self.FileRecycle.up()
@@ -186,6 +192,10 @@ class FileTreeView(BoxLayout):
     def update_bg(self, *args):
          self.bg_rect.pos = self.pos
          self.bg_rect.size = self.size
+
+    def on_search(self, *args):
+        self.FileRecycle.search = self.search.text
+        self.FileRecycle.reloadPath()
 
     def newFile(self, *args):
          pop = newNote(self.FileRecycle.reloadPath, ["*.md"], self.language)

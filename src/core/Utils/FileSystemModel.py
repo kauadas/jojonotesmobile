@@ -1,11 +1,11 @@
 import os
-
+from ..Utils.FileSystem import levenshtein_distance
 class FileSystemModel:
     def __init__(self, filters=[]) -> None:
         self.filters = filters
         self.data = []
 
-    def get(self, path):
+    def get(self, path, search=None):
         itens = os.listdir(path)
         self.data  = []
         for item in itens:
@@ -17,6 +17,12 @@ class FileSystemModel:
 
             if (self.filters and ext not in self.filters) and os.path.isfile(path_):
                 continue
+
+            if search:
+                distance = levenshtein_distance(name, search)
+                print(distance)
+                if distance > 0.8:
+                    continue
 
             self.data.append({
                 "name": name,

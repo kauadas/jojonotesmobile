@@ -8,7 +8,7 @@ from kivy.uix.boxlayout import BoxLayout
 from .customButton import customButton as Button
 from .Dialogs import Warning
 from kivy.uix.textinput import TextInput
-
+from kivy.utils import get_color_from_hex as hexColor
 
 from ...Utils.sync import Sync, getIP, genPort
 from ...Utils.DataClasses import Profile
@@ -22,6 +22,11 @@ class SenderDialog(Popup):
         super().__init__()
         self.profile = profile
         self.language = language
+
+        self.background_color = hexColor("#21222c")
+        self.background = ""
+        self.separator_color = hexColor("#21222c")
+        self.size_hint = (0.9, 0.9)
         self.vlayout = BoxLayout(orientation="vertical")
         self.add_widget(self.vlayout)
         title = Label(text=language.get("senderDialog", default="sender: set the ip and port in the receiver."))
@@ -62,6 +67,10 @@ class ReceiveDialog(Popup):
         super().__init__()
         self.profile = profile
         self.language = language
+        self.background_color = hexColor("#21222c")
+        self.background = ""
+        self.separator_color = hexColor("#21222c")
+        self.size_hint = (0.9, 0.9)
         self.vlayout = BoxLayout(orientation="vertical")
         self.add_widget(self.vlayout)
         title = Label(text=language.get("ReceiveDialog", default="Receiver: set the sender ip and port above."))
@@ -96,6 +105,10 @@ class SyncOptions(Popup):
         super().__init__()
         self.profile = profile
         self.language = language
+        self.background_color = hexColor("#21222c")
+        self.background = ""
+        self.separator_color = hexColor("#21222c")
+        self.size_hint = (0.9, 0.9)
         self.vlayout = BoxLayout(orientation="vertical", spacing=10)
         self.add_widget(self.vlayout)
         sender = Button(text=language.get("sendFiles", default="send files"))
